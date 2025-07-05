@@ -1,0 +1,120 @@
+<ui:Page x:Class="Registiq.Pages.SettingsPage"
+         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+         xmlns:ikw="http://schemas.inkore.net/lib/ui/wpf"
+         xmlns:sys="clr-namespace:System;assembly=mscorlib"
+         xmlns:local="clr-namespace:Registiq"
+         Title="SettingsPage">
+
+    <ScrollViewer Padding="36,20,36,40">
+        <ikw:SimpleStackPanel Spacing="32" MaxWidth="1000">
+            <TextBlock Text="{DynamicResource AppearanceSection}" FontSize="24" FontWeight="SemiBold"/>
+            <ui:SettingsCard Header="{DynamicResource LanguageHeader}"
+                             Description="{DynamicResource LanguageDescription}">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xE775;" />
+                </ui:SettingsCard.HeaderIcon>
+
+                <ComboBox x:Name="LanguageComboBox"
+                          Width="200"
+                          SelectionChanged="LanguageComboBox_SelectionChanged"
+                          Margin="0,8,0,0"/>
+            </ui:SettingsCard>
+            <ui:SettingsCard Header="{DynamicResource ThemeHeader}"
+                             Description="{DynamicResource ThemeDescription}">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xE790;" />
+                </ui:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="ThemeComboBox" SelectionChanged="ThemeComboBox_SelectionChanged" Width="200">
+                    <ComboBoxItem Content="{DynamicResource ThemeMica}" Tag="Mica"/>
+                    <ComboBoxItem Content="{DynamicResource ThemeTabbed}" Tag="Tabbed"/>
+                    <ComboBoxItem Content="{DynamicResource ThemeAcrylic}" Tag="Acrylic"/>
+                    <ComboBoxItem Content="{DynamicResource ThemeAcrylic10}" Tag="Acrylic10"/>
+                    <ComboBoxItem Content="{DynamicResource ThemeAcrylic11}" Tag="Acrylic11"/>
+                </ComboBox>
+            </ui:SettingsCard>
+            <ui:SettingsCard Header="{DynamicResource NavigationPositionHeader}"
+                             Description="{DynamicResource NavigationPositionDescription}">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xE700;" />
+                </ui:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="NavigationPositionComboBox"
+                          Width="200"
+                          SelectionChanged="NavigationPositionComboBox_SelectionChanged"
+                          Margin="0,8,0,0">
+                    <ComboBoxItem Content="{DynamicResource NavigationLeft}" Tag="Left" />
+                    <ComboBoxItem Content="{DynamicResource NavigationTop}" Tag="Top" />
+                </ComboBox>
+            </ui:SettingsCard>
+
+            <TextBlock Text="{DynamicResource AppSection}" FontSize="24" FontWeight="SemiBold"/>
+            <ui:SettingsExpander Header="{DynamicResource BackupHeader}"
+                                 Description="{DynamicResource BackupDescription}">
+                <ui:SettingsExpander.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xE7C3;" />
+                </ui:SettingsExpander.HeaderIcon>
+                <ui:SettingsExpander.Items>
+                    <ui:SettingsCard Header="{DynamicResource CreateBackupHeader}">
+                        <Button Click="BackupButton_Click"
+                                Width="200"
+                                Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}">
+                            <ui:IconAndText Content="{DynamicResource CreateBackup}" Icon="{x:Static ui:SegoeFluentIcons.SaveLocal}" />
+                        </Button>
+                    </ui:SettingsCard>
+                    <ui:SettingsCard Header="{DynamicResource RestoreBackupHeader}">
+                        <Button Click="RestoreBackupButton_Click"
+                                Width="200">
+                            <ui:IconAndText Content="{DynamicResource RestoreBackup}" Icon="{x:Static ui:SegoeFluentIcons.Undo}" />
+                        </Button>
+                    </ui:SettingsCard>
+                    <ui:SettingsCard Header="{DynamicResource AutoBackupHeader}">
+                        <CheckBox x:Name="AutoBackupCheckBox"
+                                  Content="{DynamicResource AutoBackupLabel}"
+                                  Margin="0,8,0,0"
+                                  Checked="AutoBackupCheckBox_Checked"
+                                  Unchecked="AutoBackupCheckBox_Unchecked"/>
+                    </ui:SettingsCard>
+                    <ui:SettingsCard Header="{DynamicResource BackupFrequencyLabel}">
+                        <ComboBox x:Name="BackupFrequencyComboBox">
+                            <ComboBoxItem Content="{DynamicResource BackupFrequencyEvery30Min}" Tag="Every30Min"/>
+                            <ComboBoxItem Content="{DynamicResource BackupFrequencyEvery1Hour}" Tag="Every1Hour"/>
+                            <ComboBoxItem Content="{DynamicResource BackupFrequencyEvery3Hours}" Tag="Every3Hours"/>
+                            <ComboBoxItem Content="{DynamicResource BackupFrequencyEvery12Hours}" Tag="Every12Hours"/>
+                            <ComboBoxItem Content="{DynamicResource BackupFrequencyDaily}" Tag="Daily"/>
+                            <ComboBoxItem Content="{DynamicResource BackupFrequencyWeekly}" Tag="Weekly"/>
+                            <ComboBoxItem Content="{DynamicResource BackupFrequencyMonthly}" Tag="Monthly"/>
+                        </ComboBox>
+                    </ui:SettingsCard>
+                </ui:SettingsExpander.Items>
+            </ui:SettingsExpander>
+            <ui:SettingsCard Header="{DynamicResource OpenExcelAfterExportHeader}"
+                             Description="{DynamicResource OpenExcelAfterExportDescription}">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xE8A7;" />
+                </ui:SettingsCard.HeaderIcon>
+                <CheckBox x:Name="OpenExcelAfterExportCheckBox"
+                          Content="{DynamicResource OpenExcelAfterExportLabel}"
+                          IsChecked="False"
+                          Checked="OpenExcelAfterExportCheckBox_Checked"
+                          Unchecked="OpenExcelAfterExportCheckBox_Unchecked"
+                          Margin="0,8,0,0"/>
+            </ui:SettingsCard>
+            <ui:SettingsExpander Header="{DynamicResource AboutHeader}"
+                                 Description="{DynamicResource AboutDescription}">
+                <ui:SettingsExpander.HeaderIcon>
+                    <Image Source="/warehouse.ico"
+                           Width="32" Height="32"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                </ui:SettingsExpander.HeaderIcon>
+
+                <ui:SettingsExpander.Items>
+                    <ui:SettingsCard Header="{DynamicResource GitHubHeader}">
+                        <ui:HyperlinkButton Content="{StaticResource GitHubLink}"
+                                            NavigateUri="https://github.com/Genichirou1"/>
+                    </ui:SettingsCard>
+                </ui:SettingsExpander.Items>
+            </ui:SettingsExpander>
+        </ikw:SimpleStackPanel>
+    </ScrollViewer>
+</ui:Page>

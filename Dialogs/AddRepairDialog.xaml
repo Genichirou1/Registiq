@@ -1,0 +1,43 @@
+<ui:ContentDialog x:Class="Registiq.Dialogs.AddRepairDialog"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+                  xmlns:ikw="http://schemas.inkore.net/lib/ui/wpf"
+                  Title="{StaticResource AddRepair}"
+                  PrimaryButtonText="{StaticResource Add}"
+                  CloseButtonText="{StaticResource Cancel}"
+                  DefaultButton="Primary">
+
+    <ikw:SimpleStackPanel Spacing="16">
+        <ComboBox x:Name="InventoryNumberComboBox"
+                  ui:ControlHelper.Header="{StaticResource InventoryNumber}"
+                  DisplayMemberPath="InventoryNumber"
+                  SelectedValuePath="InventoryNumber"
+                  SelectionChanged="InventoryNumberComboBox_SelectionChanged"
+                  Margin="0,0,0,8"/>
+
+        <DatePicker x:Name="RequestDatePicker"
+                    ui:ControlHelper.Header="{StaticResource RequestDate}"
+                    SelectedDate="{Binding DateRequest}"
+                    Margin="0,0,0,8"/>
+
+        <ComboBox x:Name="StatusComboBox"
+                  ui:ControlHelper.Header="{StaticResource RepairStatus}"
+                  SelectionChanged="StatusComboBox_SelectionChanged"
+                  Margin="0,0,0,8">
+            <ComboBoxItem Content="{StaticResource StatusPending}" />
+            <ComboBoxItem Content="{StaticResource StatusInProgress}" />
+            <ComboBoxItem Content="{StaticResource StatusCompleted}" />
+            <ComboBoxItem Content="{StaticResource StatusCancelled}" />
+        </ComboBox>
+
+        <TextBox x:Name="NoteTextBox"
+                 ui:ControlHelper.Header="{StaticResource RepairNote}"
+                 Text="{Binding Note}"
+                 TextWrapping="Wrap"
+                 AcceptsReturn="True"
+                 Height="80"
+                 VerticalScrollBarVisibility="Auto"
+                 Margin="0,0,0,8"/>
+    </ikw:SimpleStackPanel>
+</ui:ContentDialog> 

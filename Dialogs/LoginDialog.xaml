@@ -1,0 +1,51 @@
+<Window x:Class="Registiq.Dialogs.LoginDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+        ui:WindowHelper.UseModernWindowStyle="True"
+        mc:Ignorable="d"
+        ui:ThemeManager.IsThemeAware="True"
+        ui:TitleBar.IsIconVisible="True"
+        ui:TitleBar.Height="36"
+        Title="{StaticResource Login}" 
+        Height="260" Width="450"
+        MinHeight="250" MinWidth="450"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize">
+    
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <StackPanel Grid.Row="0" Margin="0,0,0,24">
+            <TextBlock x:Name="txtWelcome"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,8"
+                       FontSize="24"/>
+        </StackPanel>
+        
+        <StackPanel Grid.Row="1" VerticalAlignment="Center">
+            <TextBox x:Name="txtUsername"
+                     Visibility="Collapsed"/>
+
+            <PasswordBox x:Name="txtPassword" 
+                         ui:ControlHelper.Header="{StaticResource Password}"
+                         Margin="0,0,0,16"
+                         PasswordChanged="TxtPassword_PasswordChanged"/>
+        </StackPanel>
+        
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="btnLogin" 
+                       Click="BtnLogin_Click"
+                       Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}"
+                    IsDefault="True">
+                <ui:IconAndText Content="{StaticResource Login}" Icon="{x:Static ui:SegoeFluentIcons.ArrowRight8}"/>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window> 

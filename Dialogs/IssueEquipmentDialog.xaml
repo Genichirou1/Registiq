@@ -1,0 +1,33 @@
+﻿<ui:ContentDialog x:Class="Registiq.Dialogs.IssueEquipmentDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Registiq.Dialogs"
+             xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+             mc:Ignorable="d" 
+             d:DesignHeight="300" d:DesignWidth="400"
+             Title="{StaticResource IssueEquipment}"
+             PrimaryButtonText="{StaticResource Issue}"
+             CloseButtonText="{StaticResource Cancel}"
+             DefaultButton="Primary">
+    <StackPanel>
+        <ComboBox x:Name="EquipmentComboBox" Margin="10"
+                  ui:ControlHelper.Header="{StaticResource EquipmentName}"
+                  DisplayMemberPath="Title"
+                  SelectedValuePath="ItemId"
+                  SelectedValue="{Binding ItemId, UpdateSourceTrigger=PropertyChanged}"/>
+        <ComboBox x:Name="EmployeeComboBox" Margin="10"
+                  ui:ControlHelper.Header="{StaticResource Employee}"
+                  DisplayMemberPath="FullName"
+                  SelectedValuePath="EmployerId"
+                  SelectedValue="{Binding EmployerId, UpdateSourceTrigger=PropertyChanged}"/>
+        <DatePicker x:Name="IssueDatePicker" Margin="10"
+                    ui:ControlHelper.Header="{StaticResource IssueDate}"
+                    SelectedDate="{Binding DateDebiting, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBox x:Name="NoteTextBox" Margin="10"
+                 ui:ControlHelper.Header="{StaticResource Note}"
+                 ui:ControlHelper.PlaceholderText="{StaticResource EnterNote}"
+                 Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"/>
+    </StackPanel>
+</ui:ContentDialog>

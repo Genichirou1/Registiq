@@ -1,0 +1,46 @@
+<ui:ContentDialog x:Class="Registiq.Dialogs.EditRepairDialog"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+                  xmlns:ikw="http://schemas.inkore.net/lib/ui/wpf"
+                  Title="{StaticResource EditRepair}"
+                  PrimaryButtonText="{StaticResource Save}"
+                  CloseButtonText="{StaticResource Cancel}"
+                  DefaultButton="Primary">
+
+    <ikw:SimpleStackPanel Spacing="16" MinWidth="400">
+        <TextBox x:Name="RequestIdTextBox"
+                 ui:ControlHelper.Header="{StaticResource RequestId}"
+                 IsReadOnly="True"
+                 Margin="0,0,0,8"/>
+
+        <TextBox x:Name="InventoryNumberTextBox"
+                 ui:ControlHelper.Header="{StaticResource InventoryNumber}"
+                 IsReadOnly="True"
+                 Margin="0,0,0,8"/>
+
+        <DatePicker x:Name="RequestDatePicker"
+                    ui:ControlHelper.Header="{StaticResource RequestDate}"
+                    SelectedDate="{Binding DateRequest}"
+                    Margin="0,0,0,8"/>
+
+        <ComboBox x:Name="StatusComboBox"
+                  ui:ControlHelper.Header="{StaticResource RepairStatus}"
+                  SelectionChanged="StatusComboBox_SelectionChanged"
+                  Margin="0,0,0,8">
+            <ComboBoxItem Content="{StaticResource StatusPending}" />
+            <ComboBoxItem Content="{StaticResource StatusInProgress}" />
+            <ComboBoxItem Content="{StaticResource StatusCompleted}" />
+            <ComboBoxItem Content="{StaticResource StatusCancelled}" />
+        </ComboBox>
+
+        <TextBox x:Name="NoteTextBox"
+                 ui:ControlHelper.Header="{StaticResource RepairNote}"
+                 Text="{Binding Note}"
+                 TextWrapping="Wrap"
+                 AcceptsReturn="True"
+                 Height="80"
+                 VerticalScrollBarVisibility="Auto"
+                 Margin="0,0,0,8"/>
+    </ikw:SimpleStackPanel>
+</ui:ContentDialog> 
