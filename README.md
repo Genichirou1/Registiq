@@ -39,7 +39,6 @@ A modern, feature-rich warehouse management application built with WPF and .NET 
 - **Database**: SQLite with Entity Framework Core
 - **Modern UI**: iNKORE.UI.WPF.Modern
 - **Excel Export**: ClosedXML
-- **Architecture**: MVVM pattern
 
 ## 📋 Prerequisites
 
@@ -58,7 +57,7 @@ A modern, feature-rich warehouse management application built with WPF and .NET 
 ### Option 2: Build from Source
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/Registiq.git
+git clone https://github.com/Genichirou1/Registiq.git
 cd Registiq
 
 # Restore dependencies
@@ -107,7 +106,7 @@ Registiq/
 - Default language: English
 
 ### Theme Settings
-- Available themes: Mica, Acrylic, None
+- Available themes: Mica, Tabbed, Acrylic
 - Theme persistence across sessions
 - Automatic theme detection
 
@@ -146,13 +145,10 @@ Registiq/
 ## 🔒 Security Features
 
 - Password hashing for user authentication
-- Role-based access control
-- Session management
 - Secure data storage
 
 ## 📈 Performance
 
-- Optimized database queries
 - Efficient data loading with pagination
 - Responsive UI with async operations
 - Memory-efficient data handling
@@ -198,13 +194,6 @@ This project is licensed under the MIT License - see the [LICENSE.txt](LICENSE.t
 - Microsoft Entity Framework Core for data access
 - ClosedXML for Excel export functionality
 - SQLite for lightweight database solution
-
-## 📞 Support
-
-If you encounter any issues or have questions:
-- Create an issue on GitHub
-- Check the troubleshooting section
-- Review the documentation
 
 ---
 
