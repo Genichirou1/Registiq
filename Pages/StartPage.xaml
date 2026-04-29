@@ -13,6 +13,7 @@
     <ScrollViewer Padding="36,20,36,40">
         <ikw:SimpleStackPanel HorizontalAlignment="Center" Spacing="32">
 
+            <!-- Приветствие -->
             <TextBlock x:Name="txtWelcomeMessage"
                        FontSize="32"
                        FontWeight="SemiBold"
@@ -20,6 +21,7 @@
                        TextAlignment="Center"
                        Margin="0,0,0,12"/>
 
+            <!-- Подзаголовок -->
             <TextBlock Text="{StaticResource SelectSection}" 
                        FontSize="22"
                        FontWeight="Normal"
@@ -167,7 +169,7 @@
                                 HorizontalAlignment="Stretch">
                             <ikw:SimpleStackPanel Orientation="Horizontal" Spacing="12"
                                                  VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Package}" FontSize="24" />
+                                <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Library}" FontSize="24" />
                                 <ikw:SimpleStackPanel VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
                                     <TextBlock Text="{DynamicResource Consumables}" FontSize="18" FontWeight="SemiBold"/>
                                     <TextBlock Text="{DynamicResource SupplyDescription}" FontSize="14" TextWrapping="Wrap"/>

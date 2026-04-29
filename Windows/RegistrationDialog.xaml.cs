@@ -6,7 +6,6 @@ using System.Windows;
 using Registiq.Entities;
 using Registiq.Services;
 using Registiq.Properties;
-using MessageBox = iNKORE.UI.WPF.Modern.Controls.MessageBox;
 using iNKORE.UI.WPF.Modern.Controls.Helpers;
 using iNKORE.UI.WPF.Modern.Helpers.Styles;
 
@@ -15,6 +14,7 @@ namespace Registiq.Dialogs
     public partial class RegistrationDialog : Window
     {
         public string RegisteredUsername { get; private set; }
+        public User RegisteredUser { get; private set; }
         private readonly DatabaseService _databaseService;
         
         public RegistrationDialog()
@@ -115,15 +115,16 @@ namespace Registiq.Dialogs
 
                 var user = new User
                 {
-                    Username = txtUsername.Text,
+                    Username = txtUsername.Text.Trim(),
                     PasswordHash = HashPassword(txtPassword.Password),
-                    Role = "Admin"
+                    Role = UserRoleHelper.Owner
                 };
 
-                bool success = await _databaseService.CreateUserAsync(user);
+                bool success = await _databaseService.CreateUserAsync(user, isBootstrap: true);
                 if (success)
                 {
-                    RegisteredUsername = txtUsername.Text;
+                    RegisteredUsername = user.Username;
+                    RegisteredUser = user;
                     DialogResult = true;
                     Close();
                 }
@@ -153,16 +154,16 @@ namespace Registiq.Dialogs
             }
         }
 
-        public static async Task<bool> ValidateCredentialsAsync(string username, string password)
+        public static async Task<User?> ValidateCredentialsAsync(string username, string password)
         {
             using (var databaseService = new DatabaseService())
             {
                 var user = await databaseService.GetUserByUsernameAsync(username);
                 if (user == null)
-                    return false;
+                    return null;
 
                 var inputPasswordHash = HashPassword(password);
-                return user.PasswordHash == inputPasswordHash;
+                return user.PasswordHash == inputPasswordHash ? user : null;
             }
         }
 

@@ -12,11 +12,20 @@ using System.Timers;
 using Timer = System.Timers.Timer;
 using iNKORE.UI.WPF.Modern.Controls.Helpers;
 using iNKORE.UI.WPF.Modern.Helpers.Styles;
+using Registiq.Dialogs;
+using Registiq.Entities;
+using Registiq.Services;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Registiq.Pages
 {
     public partial class SettingsPage : Page
     {
+        private readonly User _currentUser;
+        private readonly DatabaseService _databaseService;
+        private List<User> _users = new();
+
         private string GetString(string key)
         {
             return LocalizationManager.Instance.GetString(key);
@@ -25,9 +34,12 @@ namespace Registiq.Pages
         private Timer autoBackupTimer;
         private string autoBackupFrequency = "Daily";
 
-        public SettingsPage()
+        public SettingsPage(User currentUser)
         {
             InitializeComponent();
+            _currentUser = currentUser;
+            _databaseService = new DatabaseService();
+            Unloaded += SettingsPage_Unloaded;
             LanguageComboBox.Items.Clear();
             LanguageComboBox.SelectedValuePath = "Tag";
             LanguageComboBox.Items.Add(new ComboBoxItem { Content = GetString("English"), Tag = "en-US" });
@@ -58,6 +70,135 @@ namespace Registiq.Pages
                 }
             }
             SetMainWindowBackdrop(savedTheme);
+            ConfigureUserManagement();
+        }
+
+        private async void ConfigureUserManagement()
+        {
+            bool canManageUsers = UserRoleHelper.CanManageUsers(_currentUser);
+            UsersManagementSection.Visibility = canManageUsers ? Visibility.Visible : Visibility.Collapsed;
+
+            if (!canManageUsers)
+            {
+                return;
+            }
+
+            await LoadUsersAsync();
+        }
+
+        private async System.Threading.Tasks.Task LoadUsersAsync()
+        {
+            _users = await _databaseService.GetAllUsersAsync();
+            UsersListView.ItemsSource = null;
+            UsersListView.ItemsSource = _users;
+            UpdateUserButtons();
+        }
+
+        private void UsersListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateUserButtons();
+        }
+
+        private void UpdateUserButtons()
+        {
+            if (!UserRoleHelper.CanManageUsers(_currentUser))
+            {
+                AddUserButton.IsEnabled = false;
+                EditUserButton.IsEnabled = false;
+                DeleteUserButton.IsEnabled = false;
+                return;
+            }
+
+            AddUserButton.IsEnabled = true;
+
+            if (UsersListView.SelectedItem is not User selectedUser)
+            {
+                EditUserButton.IsEnabled = false;
+                DeleteUserButton.IsEnabled = false;
+                return;
+            }
+
+            EditUserButton.IsEnabled = UserRoleHelper.CanEditUser(_currentUser, selectedUser, selectedUser.Role);
+            DeleteUserButton.IsEnabled = UserRoleHelper.CanDeleteUser(_currentUser, selectedUser);
+        }
+
+        private async void AddUserButton_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new UserEditDialog(_currentUser)
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (dialog.ShowDialog() != true)
+            {
+                return;
+            }
+
+            bool success = await _databaseService.CreateUserAsync(dialog.ResultUser, _currentUser);
+            if (!success)
+            {
+                MessageBox.Show(GetString("UserOperationFailed"), GetString("Error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            await LoadUsersAsync();
+        }
+
+        private async void EditUserButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (UsersListView.SelectedItem is not User selectedUser)
+            {
+                MessageBox.Show(GetString("SelectUser"), GetString("Information"), MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var dialog = new UserEditDialog(_currentUser, selectedUser)
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (dialog.ShowDialog() != true)
+            {
+                return;
+            }
+
+            bool success = await _databaseService.UpdateUserAsync(dialog.ResultUser, _currentUser);
+            if (!success)
+            {
+                MessageBox.Show(GetString("UserOperationFailed"), GetString("Error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            await LoadUsersAsync();
+        }
+
+        private async void DeleteUserButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (UsersListView.SelectedItem is not User selectedUser)
+            {
+                MessageBox.Show(GetString("SelectUser"), GetString("Information"), MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var confirmation = MessageBox.Show(
+                string.Format(GetString("DeleteUserConfirm"), selectedUser.Username),
+                GetString("Confirm"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (confirmation != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            bool success = await _databaseService.DeleteUserAsync(selectedUser.UserId, _currentUser);
+            if (!success)
+            {
+                MessageBox.Show(GetString("UserDeleteFailed"), GetString("Error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            await LoadUsersAsync();
         }
 
         private void BackupButton_Click(object sender, RoutedEventArgs e)
@@ -279,6 +420,11 @@ namespace Registiq.Pages
             }
 
             WindowHelper.SetSystemBackdropType(mainWindow, type);
+        }
+
+        private void SettingsPage_Unloaded(object sender, RoutedEventArgs e)
+        {
+            _databaseService.Dispose();
         }
     }
 } 

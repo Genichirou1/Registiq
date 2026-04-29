@@ -90,7 +90,6 @@ Registiq/
 ├── Resources/               # Localization resources
 ├── Services/                # Business logic and data services
 ├── Windows/                 # Main application windows
-└── Screenshots/             # Application screenshots
 ```
 
 ## 🔧 Configuration
@@ -99,6 +98,7 @@ Registiq/
 - The application uses SQLite database (`Registiq.db`)
 - Automatic backup functionality available
 - Database location: Application directory
+- Debug seed script: `.\Scripts\seed-debug.ps1`
 
 ### Localization
 - Supported languages: English, Russian
@@ -121,14 +121,12 @@ Registiq/
 ### Inventory Tracking
 - Real-time inventory levels
 - Movement history tracking
-- Stock alerts and notifications
 - Inventory reconciliation
 
 ### Employee Management
 - Employee registration and profiles
 - Equipment assignment tracking
 - Employee activity history
-- Role-based access control
 
 ### Supply Management
 - Consumables tracking
@@ -194,7 +192,6 @@ This project is licensed under the MIT License - see the [LICENSE.txt](LICENSE.t
 - Microsoft Entity Framework Core for data access
 - ClosedXML for Excel export functionality
 - SQLite for lightweight database solution
-
 ---
 
 **Registiq** - Streamlining warehouse management with modern technology and intuitive design.

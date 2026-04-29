@@ -8,22 +8,24 @@ using Registiq.Localization;
 using System.Globalization;
 using iNKORE.UI.WPF.Modern.Controls.Helpers;
 using iNKORE.UI.WPF.Modern.Helpers.Styles;
+using Registiq.Entities;
 
 namespace Registiq.Dialogs
 {
     public partial class LoginDialog : Window
     {
         public string LoggedInUsername { get; private set; }
+        public User LoggedInUser { get; private set; }
         private readonly DatabaseService _databaseService;
 
         public LoginDialog()
         {
             InitializeComponent();
             _databaseService = new DatabaseService();
-            LoadUser();
             ApplySavedTheme();
 
             btnLogin.IsEnabled = false;
+            txtWelcome.Text = FindResource("EnterCredentials") as string;
         }
 
         private void ApplySavedTheme()
@@ -52,15 +54,9 @@ namespace Registiq.Dialogs
             WindowHelper.SetSystemBackdropType(this, type);
         }
 
-        private async void LoadUser()
+        private void TxtUsername_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
-            var users = await _databaseService.GetAllUsersAsync();
-            if (users.Count > 0)
-            {
-                LoggedInUsername = users[0].Username ?? "Admin";
-                txtUsername.Text = LoggedInUsername; 
-                txtWelcome.Text = string.Format(FindResource("LoginWelcome") as string, LoggedInUsername);
-            }
+            ValidateForm();
         }
 
         private void TxtPassword_PasswordChanged(object sender, RoutedEventArgs e)
@@ -70,7 +66,8 @@ namespace Registiq.Dialogs
 
         private void ValidateForm()
         {
-            bool isValid = !string.IsNullOrWhiteSpace(txtPassword.Password);
+            bool isValid = !string.IsNullOrWhiteSpace(txtUsername.Text) &&
+                           !string.IsNullOrWhiteSpace(txtPassword.Password);
             btnLogin.IsEnabled = isValid;
         }
 
@@ -82,9 +79,11 @@ namespace Registiq.Dialogs
                 return;
             }
 
-            bool isValid = await RegistrationDialog.ValidateCredentialsAsync(LoggedInUsername, txtPassword.Password);
-            if (isValid)
+            var user = await RegistrationDialog.ValidateCredentialsAsync(txtUsername.Text.Trim(), txtPassword.Password);
+            if (user != null)
             {
+                LoggedInUsername = user.Username;
+                LoggedInUser = user;
                 DialogResult = true;
                 Close();
             }

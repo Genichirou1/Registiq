@@ -25,18 +25,36 @@ namespace Registiq.Services
         // User operations
         public async Task<User> GetUserByUsernameAsync(string username)
         {
-            return await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
+            NormalizeUserRole(user);
+            return user;
         }
 
         public async Task<List<User>> GetAllUsersAsync()
         {
-            return await _context.Users.OrderBy(u => u.Username).ToListAsync();
+            var users = await _context.Users.OrderBy(u => u.Username).ToListAsync();
+            foreach (var user in users)
+            {
+                NormalizeUserRole(user);
+            }
+
+            return users;
         }
 
-        public async Task<bool> CreateUserAsync(User user)
+        public async Task<bool> CreateUserAsync(User user, User? actingUser = null, bool isBootstrap = false)
         {
             try
             {
+                user.Role = UserRoleHelper.NormalizeRole(user.Role);
+
+                if (!isBootstrap)
+                {
+                    if (actingUser == null || !UserRoleHelper.CanManageUsers(actingUser) || !UserRoleHelper.CanAssignRole(actingUser, user.Role))
+                    {
+                        return false;
+                    }
+                }
+
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
                 return true;
@@ -50,6 +68,106 @@ namespace Registiq.Services
         public async Task<bool> UserExistsAsync(string username)
         {
             return await _context.Users.AnyAsync(u => u.Username == username);
+        }
+
+        public async Task<bool> UpdateUserAsync(User updatedUser, User actingUser)
+        {
+            try
+            {
+                var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.UserId == updatedUser.UserId);
+                if (existingUser == null)
+                {
+                    return false;
+                }
+
+                var normalizedRole = UserRoleHelper.NormalizeRole(updatedUser.Role);
+                NormalizeUserRole(existingUser);
+
+                if (!UserRoleHelper.CanEditUser(actingUser, existingUser, normalizedRole))
+                {
+                    return false;
+                }
+
+                bool usernameTaken = await _context.Users.AnyAsync(u => u.UserId != updatedUser.UserId && u.Username == updatedUser.Username);
+                if (usernameTaken)
+                {
+                    return false;
+                }
+
+                existingUser.Username = updatedUser.Username;
+                existingUser.Role = normalizedRole;
+
+                if (!string.IsNullOrWhiteSpace(updatedUser.PasswordHash))
+                {
+                    existingUser.PasswordHash = updatedUser.PasswordHash;
+                }
+
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task<bool> DeleteUserAsync(int userId, User actingUser)
+        {
+            try
+            {
+                var targetUser = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId);
+                if (targetUser == null)
+                {
+                    return false;
+                }
+
+                NormalizeUserRole(targetUser);
+
+                if (!UserRoleHelper.CanDeleteUser(actingUser, targetUser))
+                {
+                    return false;
+                }
+
+                if (UserRoleHelper.NormalizeRole(targetUser.Role) == UserRoleHelper.Owner)
+                {
+                    var ownersCount = (await _context.Users.ToListAsync())
+                        .Count(u => UserRoleHelper.NormalizeRole(u.Role) == UserRoleHelper.Owner);
+
+                    if (ownersCount <= 1)
+                    {
+                        return false;
+                    }
+                }
+
+                _context.Users.Remove(targetUser);
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task NormalizeUsersAsync()
+        {
+            var users = await _context.Users.ToListAsync();
+            bool changed = false;
+
+            foreach (var user in users)
+            {
+                var normalizedRole = UserRoleHelper.NormalizeRole(user.Role);
+                if (user.Role != normalizedRole)
+                {
+                    user.Role = normalizedRole;
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                await _context.SaveChangesAsync();
+            }
         }
 
         // Equipment operations
@@ -613,6 +731,16 @@ namespace Registiq.Services
         public void Dispose()
         {
             _context?.Dispose();
+        }
+
+        private static void NormalizeUserRole(User? user)
+        {
+            if (user == null)
+            {
+                return;
+            }
+
+            user.Role = UserRoleHelper.NormalizeRole(user.Role);
         }
     }
 } 

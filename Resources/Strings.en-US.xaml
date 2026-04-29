@@ -392,4 +392,19 @@
     <!-- New keys for appearance section -->
     <system:String x:Key="AppearanceSection">Appearance</system:String>
     <system:String x:Key="AppSection">App</system:String>
+    <system:String x:Key="UsersManagement">User Management</system:String>
+    <system:String x:Key="UsersManagementDescription">Create, edit and remove application users.</system:String>
+    <system:String x:Key="UsersList">Users</system:String>
+    <system:String x:Key="AddUser">Add User</system:String>
+    <system:String x:Key="EditUser">Edit User</system:String>
+    <system:String x:Key="DeleteUser">Delete User</system:String>
+    <system:String x:Key="Logout">Sign out</system:String>
+    <system:String x:Key="LogoutConfirm">Sign out of the current account?</system:String>
+    <system:String x:Key="UserRole">Role</system:String>
+    <system:String x:Key="RoleRequired">Select a role</system:String>
+    <system:String x:Key="LeavePasswordEmpty">Leave the password empty to keep the current one.</system:String>
+    <system:String x:Key="SelectUser">Select a user</system:String>
+    <system:String x:Key="DeleteUserConfirm">Are you sure you want to delete user "{0}"?</system:String>
+    <system:String x:Key="UserOperationFailed">The user operation could not be completed. Check role restrictions and username uniqueness.</system:String>
+    <system:String x:Key="UserDeleteFailed">The user could not be deleted. You cannot delete yourself or the last owner.</system:String>
 </ResourceDictionary> 

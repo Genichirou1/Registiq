@@ -100,6 +100,61 @@
                           Unchecked="OpenExcelAfterExportCheckBox_Unchecked"
                           Margin="0,8,0,0"/>
             </ui:SettingsCard>
+            <ui:SettingsExpander x:Name="UsersManagementSection"
+                                 Header="{DynamicResource UsersManagement}"
+                                 Description="{DynamicResource UsersManagementDescription}"
+                                 Visibility="Collapsed">
+                <ui:SettingsExpander.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xE716;" />
+                </ui:SettingsExpander.HeaderIcon>
+
+                <ui:SettingsExpander.Items>
+                    <ui:SettingsCard Header="{DynamicResource UsersList}">
+                        <Grid Margin="0,8,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Button x:Name="AddUserButton"
+                                        Click="AddUserButton_Click"
+                                        Margin="0,0,12,0"
+                                        Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}">
+                                    <ui:IconAndText Content="{DynamicResource AddUser}" Icon="{x:Static ui:SegoeFluentIcons.AddFriend}"/>
+                                </Button>
+                                <Button x:Name="EditUserButton"
+                                        Click="EditUserButton_Click"
+                                        Margin="0,0,12,0">
+                                    <ui:IconAndText Content="{DynamicResource EditUser}" Icon="{x:Static ui:SegoeFluentIcons.Edit}"/>
+                                </Button>
+                                <Button x:Name="DeleteUserButton"
+                                        Click="DeleteUserButton_Click">
+                                    <ui:IconAndText Content="{DynamicResource DeleteUser}" Icon="{x:Static ui:SegoeFluentIcons.Delete}"/>
+                                </Button>
+                            </StackPanel>
+
+                            <ListView x:Name="UsersListView"
+                                      Grid.Row="1"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Stretch"
+                                      Margin="0,0,0,8"
+                                      SelectionChanged="UsersListView_SelectionChanged">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="{DynamicResource Username}"
+                                                        Width="260"
+                                                        DisplayMemberBinding="{Binding Username}" />
+                                        <GridViewColumn Header="{DynamicResource UserRole}"
+                                                        Width="220"
+                                                        DisplayMemberBinding="{Binding Role}" />
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                        </Grid>
+                    </ui:SettingsCard>
+                </ui:SettingsExpander.Items>
+            </ui:SettingsExpander>
             <ui:SettingsExpander Header="{DynamicResource AboutHeader}"
                                  Description="{DynamicResource AboutDescription}">
                 <ui:SettingsExpander.HeaderIcon>

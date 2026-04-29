@@ -392,4 +392,19 @@
     <system:String x:Key="BackupHeader">Бэкап</system:String>
     <system:String x:Key="OpenExcelAfterExportHeader">Открывать Excel после экспорта</system:String>
     <system:String x:Key="ThemeDescription">Выберите стиль оформления окна приложения.</system:String>
+    <system:String x:Key="UsersManagement">Управление пользователями</system:String>
+    <system:String x:Key="UsersManagementDescription">Создание, изменение и удаление пользователей приложения.</system:String>
+    <system:String x:Key="UsersList">Пользователи</system:String>
+    <system:String x:Key="AddUser">Добавить пользователя</system:String>
+    <system:String x:Key="EditUser">Редактировать пользователя</system:String>
+    <system:String x:Key="DeleteUser">Удалить пользователя</system:String>
+    <system:String x:Key="Logout">Выход</system:String>
+    <system:String x:Key="LogoutConfirm">Выйти из текущей учетной записи?</system:String>
+    <system:String x:Key="UserRole">Роль</system:String>
+    <system:String x:Key="RoleRequired">Выберите роль</system:String>
+    <system:String x:Key="LeavePasswordEmpty">Оставьте пароль пустым, чтобы не менять текущий.</system:String>
+    <system:String x:Key="SelectUser">Выберите пользователя</system:String>
+    <system:String x:Key="DeleteUserConfirm">Удалить пользователя "{0}"?</system:String>
+    <system:String x:Key="UserOperationFailed">Не удалось выполнить операцию с пользователем. Проверьте права и уникальность имени.</system:String>
+    <system:String x:Key="UserDeleteFailed">Не удалось удалить пользователя. Нельзя удалить себя или последнего владельца.</system:String>
 </ResourceDictionary> 

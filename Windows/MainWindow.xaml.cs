@@ -26,12 +26,15 @@ using Page = iNKORE.UI.WPF.Modern.Controls.Page;
 using Frame = iNKORE.UI.WPF.Modern.Controls.Frame;
 using iNKORE.UI.WPF.Modern.Controls.Helpers;
 using iNKORE.UI.WPF.Modern.Helpers.Styles;
+using Registiq.Entities;
+using Registiq.Services;
 
 namespace Registiq
 {
     public partial class MainWindow : Window
     {
         private string _loggedInUsername;
+        private User _currentUser;
 
         public MainWindow()
         {
@@ -83,6 +86,11 @@ namespace Registiq
         {
             try
             {
+                using (var databaseService = new DatabaseService())
+                {
+                    await databaseService.NormalizeUsersAsync();
+                }
+
                 var authResult = await CheckAuthenticationAsync();
                 
                 if (!authResult)
@@ -111,6 +119,7 @@ namespace Registiq
                         return false;
                     }
                     _loggedInUsername = registrationDialog.RegisteredUsername;
+                    _currentUser = registrationDialog.RegisteredUser;
                 }
                 else
                 {
@@ -121,7 +130,10 @@ namespace Registiq
                         return false;
                     }
                     _loggedInUsername = loginDialog.LoggedInUsername;
+                    _currentUser = loginDialog.LoggedInUser;
                 }
+
+                UserSession.CurrentUser = _currentUser;
                 
                 return true;
             }
@@ -210,7 +222,10 @@ namespace Registiq
                         NavigateToPage(new ReportsPage());
                         break;
                     case "Settings":
-                        NavigateToPage(new SettingsPage());
+                        NavigateToPage(new SettingsPage(_currentUser));
+                        break;
+                    case "Logout":
+                        _ = LogoutAsync();
                         break;
                 }
             }
@@ -219,6 +234,37 @@ namespace Registiq
         public void NavigateToPage(Page page)
         {
             contentFrame.Navigate(page, null, new EntranceNavigationTransitionInfo());
+        }
+
+        private async Task LogoutAsync()
+        {
+            var result = MessageBox.Show(
+                FindResource("LogoutConfirm") as string,
+                FindResource("Confirm") as string,
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes)
+            {
+                SelectNavigationItem("Settings");
+                return;
+            }
+
+            _loggedInUsername = string.Empty;
+            _currentUser = null;
+            UserSession.CurrentUser = null;
+            contentFrame.Content = null;
+            nvMain.Visibility = Visibility.Collapsed;
+            startFrame.Content = null;
+
+            var authResult = await CheckAuthenticationAsync();
+            if (!authResult)
+            {
+                Application.Current.Shutdown();
+                return;
+            }
+
+            ShowStartPage();
         }
     }
 }
