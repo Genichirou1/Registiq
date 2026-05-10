@@ -25,7 +25,9 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<EquipmentCategory> EquipmentCategories { get; set; }
 
     public virtual DbSet<EquipmentReceipt> EquipmentReceipts { get; set; }
+    public virtual DbSet<EquipmentMovement> EquipmentMovements { get; set; }
 
+    public virtual DbSet<EquipmentRepair> EquipmentRepairs { get; set; }
     public virtual DbSet<Inventory> Inventories { get; set; }
 
     public virtual DbSet<InventoryHistory> InventoryHistories { get; set; }
@@ -82,10 +84,53 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.CategoryId).HasColumnName("CategoryID");
             entity.Property(e => e.DateLastReceipt).HasColumnType("DATETIME");
             entity.Property(e => e.Title).HasColumnType("TEXT(50)");
-
+            entity.Property(e => e.CardNumber).HasColumnType("TEXT(50)");
+            entity.Property(e => e.InventoryNumber).HasColumnType("TEXT(50)");
+            entity.Property(e => e.OkofCode).HasColumnType("TEXT(50)");
+            entity.Property(e => e.AssetType).HasColumnType("TEXT(50)");
+            entity.Property(e => e.AccountNumber).HasColumnType("TEXT(50)");
+            entity.Property(e => e.AccountingAcceptanceDate).HasColumnType("DATETIME");
+            entity.Property(e => e.BalanceValue).HasColumnType("DECIMAL(18,2)");
+            entity.Property(e => e.AccumulatedDepreciation).HasColumnType("DECIMAL(18,2)");
+            entity.Property(e => e.CurrentDepartment).HasColumnType("TEXT(100)");
+            entity.Property(e => e.CurrentResponsiblePerson).HasColumnType("TEXT(150)");
+            entity.Ignore(e => e.ResidualValue);
             entity.HasOne(d => d.Category).WithMany(p => p.Equipment).HasForeignKey(d => d.CategoryId);
         });
+        modelBuilder.Entity<EquipmentMovement>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.ToTable("EquipmentMovement");
 
+            entity.HasIndex(e => e.EquipmentId, "idx_equipmentmovement_equipmentid");
+
+            entity.Property(e => e.Id).HasColumnName("Id");
+            entity.Property(e => e.EquipmentId).HasColumnName("EquipmentID");
+            entity.Property(e => e.MovementDate).HasColumnType("DATETIME");
+            entity.Property(e => e.DocumentName).HasColumnType("TEXT(100)");
+            entity.Property(e => e.DocumentNumber).HasColumnType("TEXT(50)");
+            entity.Property(e => e.Department).HasColumnType("TEXT(100)");
+            entity.Property(e => e.ResponsiblePerson).HasColumnType("TEXT(150)");
+
+            entity.HasOne(d => d.Equipment).WithMany(p => p.Movements).HasForeignKey(d => d.EquipmentId);
+        });
+
+        modelBuilder.Entity<EquipmentRepair>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.ToTable("EquipmentRepair");
+
+            entity.HasIndex(e => e.EquipmentId, "idx_equipmentrepair_equipmentid");
+
+            entity.Property(e => e.Id).HasColumnName("Id");
+            entity.Property(e => e.EquipmentId).HasColumnName("EquipmentID");
+            entity.Property(e => e.RepairDate).HasColumnType("DATETIME");
+            entity.Property(e => e.DocumentName).HasColumnType("TEXT(100)");
+            entity.Property(e => e.DocumentNumber).HasColumnType("TEXT(50)");
+            entity.Property(e => e.RepairCost).HasColumnType("DECIMAL(18,2)");
+
+            entity.HasOne(d => d.Equipment).WithMany(p => p.Repairs).HasForeignKey(d => d.EquipmentId);
+        });
         modelBuilder.Entity<EquipmentCategory>(entity =>
         {
             entity.HasKey(e => e.CategoryId);
@@ -127,6 +172,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.EmployerId).HasColumnName("EmployerID");
             entity.Property(e => e.ItemId).HasColumnName("ItemID");
             entity.Property(e => e.Note).HasColumnType("TEXT(255)");
+            entity.Property(e => e.DisposalReason).HasColumnType("TEXT(255)");
             entity.Property(e => e.Status).HasColumnType("TEXT(255)");
 
             entity.HasOne(d => d.Employer).WithMany(p => p.Inventories).HasForeignKey(d => d.EmployerId);

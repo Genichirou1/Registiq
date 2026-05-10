@@ -159,7 +159,7 @@ namespace Registiq.Pages
             var selectedSupply = SupplyListView.SelectedItem as Supply;
             if (selectedSupply == null)
             {
-                MessageBox.Show(GetString("ConsumableSelectToDelete"));
+                SnackbarService.ShowInfo(GetString("ConsumableSelectToDelete"), GetString("Information"));
                 return;
             }
 
@@ -175,7 +175,7 @@ namespace Registiq.Pages
                     bool success = await _databaseService.DeleteSupplyAsync(selectedSupply.SuppliesId);
                     if (success)
                     {
-                        MessageBox.Show(GetString("ConsumableDeleted"));
+                        SnackbarService.ShowSuccess(GetString("ConsumableDeleted"), GetString("Success"));
                         await LoadDataAsync();
                     }
                     else
@@ -205,7 +205,7 @@ namespace Registiq.Pages
             var selectedSupply = SupplyListView.SelectedItem as Supply;
             if (selectedSupply == null)
             {
-                MessageBox.Show(GetString("ConsumableSelectToEdit"));
+                SnackbarService.ShowInfo(GetString("ConsumableSelectToEdit"), GetString("Information"));
                 return;
             }
 
@@ -219,12 +219,12 @@ namespace Registiq.Pages
                     bool success = await _databaseService.UpdateSupplyAsync(selectedSupply);
                     if (success)
                     {
-                        MessageBox.Show(GetString("ConsumableUpdated"));
+                        SnackbarService.ShowSuccess(GetString("ConsumableUpdated"), GetString("Success"));
                         await LoadDataAsync();
                     }
                     else
                     {
-                        MessageBox.Show(GetString("UpdateError"));
+                        SnackbarService.ShowWarning(GetString("UpdateError"), GetString("Error"));
                     }
                 }
                 catch (Exception ex)
@@ -247,12 +247,12 @@ namespace Registiq.Pages
                     bool success = await _databaseService.AddSupplyAsync(newSupply);
                     if (success)
                     {
-                        MessageBox.Show(GetString("ConsumableAdded"));
+                        SnackbarService.ShowSuccess(GetString("ConsumableAdded"), GetString("Success"));
                         await LoadDataAsync();
                     }
                     else
                     {
-                        MessageBox.Show(GetString("AddError"));
+                        SnackbarService.ShowWarning(GetString("AddError"), GetString("Error"));
                     }
                 }
                 catch (Exception ex)

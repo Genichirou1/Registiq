@@ -53,14 +53,18 @@ namespace Registiq.Pages
             {
                 case var s when s == GetString("ReportType_Equipment"):
                     allReportItems = (await _databaseService.GetAllEquipmentAsync()).Select(e => new {
+                        InventoryNumber = e.InventoryNumber,
                         Name = e.Title,
+                        Department = e.CurrentDepartment,
+                        ResponsiblePerson = e.CurrentResponsiblePerson,
                         Amount = e.Amount,
                         Price = e.Price,
                         DateLastReceipt = e.DateLastReceipt,
                         Category = e.Category?.Name
                     }).Cast<object>().ToList();
-                    SetGridView(new[] { "Report_Column_Name", "Report_Column_Amount", "Report_Column_Price", "Report_Column_DateLastReceipt", "Report_Column_Category" },
-                        new[] { "Name", "Amount", "Price", "DateLastReceipt", "Category" });
+                    SetGridView(
+                        new[] { "Report_Column_InventoryNumber", "Report_Column_Name", "Report_Column_Department", "Report_Column_ResponsiblePerson", "Report_Column_Amount", "Report_Column_Price", "Report_Column_DateLastReceipt", "Report_Column_Category" },
+                        new[] { "InventoryNumber", "Name", "Department", "ResponsiblePerson", "Amount", "Price", "DateLastReceipt", "Category" });
                     break;
                 case var s2 when s2 == GetString("ReportType_Inventory"):
                     allReportItems = (await _databaseService.GetAllInventoryAsync()).Select(i => new {
@@ -69,10 +73,25 @@ namespace Registiq.Pages
                         Status = i.Status,
                         Employer = i.Employer?.FullName,
                         DateDebiting = i.DateDebiting,
+                        DisposalReason = i.DisposalReason,
                         Note = i.Note
                     }).Cast<object>().ToList();
-                    SetGridView(new[] { "Report_Column_InventoryNumber", "Report_Column_Name", "Report_Column_Status", "Report_Column_Employer", "Report_Column_DateDebiting", "Report_Column_Note" },
-                        new[] { "InventoryNumber", "Name", "Status", "Employer", "DateDebiting", "Note" });
+                    SetGridView(
+                        new[] { "Report_Column_InventoryNumber", "Report_Column_Name", "Report_Column_Status", "Report_Column_Employer", "Report_Column_DateDebiting", "Report_Column_DisposalReason", "Report_Column_Note" },
+                        new[] { "InventoryNumber", "Name", "Status", "Employer", "DateDebiting", "DisposalReason", "Note" });
+                    break;
+                case var movementsType when movementsType == GetString("ReportType_Movements"):
+                    allReportItems = (await _databaseService.GetAllEquipmentMovementsAsync()).Select(m => new {
+                        MovementDate = m.MovementDate,
+                        EquipmentName = m.Equipment?.Title,
+                        DocumentName = m.DocumentName,
+                        DocumentNumber = m.DocumentNumber,
+                        Department = m.Department,
+                        ResponsiblePerson = m.ResponsiblePerson
+                    }).Cast<object>().ToList();
+                    SetGridView(
+                        new[] { "Date", "Report_Column_Name", "DocumentName", "DocumentNumber", "Report_Column_Department", "Report_Column_ResponsiblePerson" },
+                        new[] { "MovementDate", "EquipmentName", "DocumentName", "DocumentNumber", "Department", "ResponsiblePerson" });
                     break;
                 case var s3 when s3 == GetString("ReportType_Repairs"):
                     allReportItems = (await _databaseService.GetAllRepairsAsync()).Select(r => new {

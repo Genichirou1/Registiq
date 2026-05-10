@@ -49,7 +49,7 @@ namespace Registiq.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("Left")]
+        [global::System.Configuration.DefaultSettingValueAttribute("LeftCompact")]
         public string NavigationPanePosition {
             get {
                 return ((string)(this["NavigationPanePosition"]));

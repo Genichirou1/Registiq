@@ -47,6 +47,7 @@ namespace Registiq.Pages
 
         private async void RepairPage_Loaded(object sender, RoutedEventArgs e)
         {
+            editButton.IsEnabled = UserRoleHelper.CanModifyAssets(UserSession.CurrentUser);
             await LoadDataAsync();
             RecalculatePageSize();
         }

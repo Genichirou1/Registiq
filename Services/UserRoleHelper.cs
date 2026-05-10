@@ -121,5 +121,16 @@ namespace Registiq.Services
 
             return targetRole != Owner;
         }
+
+        public static bool CanModifyAssets(User? user)
+        {
+            if (user == null)
+            {
+                return false;
+            }
+
+            var role = NormalizeRole(user.Role);
+            return role == Owner || role == Administrator;
+        }
     }
 }

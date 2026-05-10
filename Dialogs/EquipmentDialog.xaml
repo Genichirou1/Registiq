@@ -7,61 +7,99 @@
              xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
              mc:Ignorable="d" 
              d:DesignHeight="500" d:DesignWidth="400">
-    <StackPanel>
-        <TextBox x:Name="TitleTextBox" Margin="10"
-                 ui:ControlHelper.Header="{StaticResource EquipmentName}"
-                 ui:ControlHelper.PlaceholderText="{StaticResource EnterName}"
-                 Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"/>
-        <Grid Margin="10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-
-            <ComboBox x:Name="CategoryComboBox" Grid.Row="0" Grid.Column="0" Margin="0,0,5,0"
-                      ui:ControlHelper.Header="{StaticResource Category}"
-                      DisplayMemberPath="Name"
-                      SelectedValuePath="CategoryId"
-                      SelectedValue="{Binding CategoryId, UpdateSourceTrigger=PropertyChanged}"/>
-            <Button x:Name="AddCategoryButton" Grid.Row="0" Grid.Column="1" Margin="5,27,0,0"
-                    Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}"
-                    Click="AddCategoryButton_Click">
-                <ui:IconAndText Icon="{x:Static ui:SegoeFluentIcons.Add}"/>
-            </Button>
-
-            <StackPanel x:Name="AddCategoryPanel" Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Visibility="Collapsed" Margin="0,5,0,0">
-                <TextBox x:Name="NewCategoryNameTextBox"
-                         ui:ControlHelper.PlaceholderText="{StaticResource EnterCategoryName}" />
-                <Button x:Name="ConfirmAddCategoryButton"
-                        Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}"
-                        Click="ConfirmAddCategoryButton_Click" Margin="5,0,0,0">
-                    <ui:IconAndText Icon="{x:Static ui:SegoeFluentIcons.Save}"/>
-                </Button>
+    <TabControl MinWidth="460" MinHeight="500">
+        <TabItem Header="{StaticResource EquipmentName}">
+            <StackPanel>
+                <TextBox x:Name="TitleTextBox" Margin="10"
+                         ui:ControlHelper.Header="{StaticResource EquipmentName}"
+                         ui:ControlHelper.PlaceholderText="{StaticResource EnterName}"
+                         Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"/>
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="CategoryComboBox" Grid.Row="0" Grid.Column="0" Margin="0,0,5,0"
+                              ui:ControlHelper.Header="{StaticResource Category}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="CategoryId"
+                              SelectedValue="{Binding CategoryId, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button x:Name="AddCategoryButton" Grid.Row="0" Grid.Column="1" Margin="5,27,0,0"
+                            Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}"
+                            Click="AddCategoryButton_Click">
+                        <ui:IconAndText Icon="{x:Static ui:SegoeFluentIcons.Add}"/>
+                    </Button>
+                    <StackPanel x:Name="AddCategoryPanel" Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Visibility="Collapsed" Margin="0,5,0,0">
+                        <TextBox x:Name="NewCategoryNameTextBox"
+                                 ui:ControlHelper.PlaceholderText="{StaticResource EnterCategoryName}" />
+                        <Button x:Name="ConfirmAddCategoryButton"
+                                Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}"
+                                Click="ConfirmAddCategoryButton_Click" Margin="5,0,0,0">
+                            <ui:IconAndText Icon="{x:Static ui:SegoeFluentIcons.Save}"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                <TextBox x:Name="AmountTextBox" Margin="10"
+                         ui:ControlHelper.Header="{StaticResource Amount}"
+                         ui:ControlHelper.PlaceholderText="{StaticResource EnterAmount}"
+                         Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox x:Name="PriceTextBox" Margin="10"
+                         ui:ControlHelper.Header="{StaticResource Price}"
+                         ui:ControlHelper.PlaceholderText="{StaticResource EnterPrice}"
+                         Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}"/>
+                <DatePicker x:Name="DatePicker" Margin="10"
+                            ui:ControlHelper.Header="{StaticResource Date}"
+                            SelectedDate="{Binding DateLastReceipt, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox x:Name="SupplierTextBox" Margin="10"
+                         ui:ControlHelper.Header="{StaticResource Supplier}"
+                         ui:ControlHelper.PlaceholderText="{StaticResource EnterSupplier}"/>
+                <TextBox x:Name="NoteTextBox" Margin="10"
+                         ui:ControlHelper.Header="{StaticResource ReceiptNote}"
+                         ui:ControlHelper.PlaceholderText="{StaticResource EnterReceiptNote}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Height="60"/>
             </StackPanel>
-        </Grid>
-        <TextBox x:Name="AmountTextBox" Margin="10"
-                 ui:ControlHelper.Header="{StaticResource Amount}"
-                 ui:ControlHelper.PlaceholderText="{StaticResource EnterAmount}"
-                 Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}"/>
-        <TextBox x:Name="PriceTextBox" Margin="10"
-                 ui:ControlHelper.Header="{StaticResource Price}"
-                 ui:ControlHelper.PlaceholderText="{StaticResource EnterPrice}"
-                 Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}"/>
-        <DatePicker x:Name="DatePicker" Margin="10"
-                    ui:ControlHelper.Header="{StaticResource Date}"
-                    SelectedDate="{Binding DateLastReceipt, UpdateSourceTrigger=PropertyChanged}"/>
-        <TextBox x:Name="SupplierTextBox" Margin="10"
-                 ui:ControlHelper.Header="{StaticResource Supplier}"
-                 ui:ControlHelper.PlaceholderText="{StaticResource EnterSupplier}"/>
-        <TextBox x:Name="NoteTextBox" Margin="10"
-                 ui:ControlHelper.Header="{StaticResource ReceiptNote}"
-                 ui:ControlHelper.PlaceholderText="{StaticResource EnterReceiptNote}"
-                 AcceptsReturn="True"
-                 TextWrapping="Wrap"
-                 Height="60"/>
-    </StackPanel>
+        </TabItem>
+        <TabItem Header="{StaticResource AccountingTab}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBox Margin="10"
+                             ui:ControlHelper.Header="{StaticResource InventoryNumber}"
+                             Text="{Binding InventoryNumber, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox Margin="10"
+                             ui:ControlHelper.Header="{StaticResource CardNumber}"
+                             Text="{Binding CardNumber, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox Margin="10"
+                             ui:ControlHelper.Header="{StaticResource OkofCode}"
+                             Text="{Binding OkofCode, UpdateSourceTrigger=PropertyChanged}"/>
+                    <ComboBox x:Name="DepreciationGroupComboBox" Margin="10"
+                              ui:ControlHelper.Header="{StaticResource DepreciationGroup}"
+                              SelectedValue="{Binding DepreciationGroup, UpdateSourceTrigger=PropertyChanged}"/>
+                    <ComboBox x:Name="AssetTypeComboBox" Margin="10"
+                              ui:ControlHelper.Header="{StaticResource AssetType}"
+                              SelectedValue="{Binding AssetType, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox Margin="10"
+                             ui:ControlHelper.Header="{StaticResource AccountNumber}"
+                             Text="{Binding AccountNumber, UpdateSourceTrigger=PropertyChanged}"/>
+                    <DatePicker Margin="10"
+                                ui:ControlHelper.Header="{StaticResource AccountingAcceptanceDate}"
+                                SelectedDate="{Binding AccountingAcceptanceDate, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox Margin="10"
+                             ui:ControlHelper.Header="{StaticResource BalanceValue}"
+                             Text="{Binding BalanceValue, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox Margin="10"
+                             ui:ControlHelper.Header="{StaticResource AccumulatedDepreciation}"
+                             Text="{Binding AccumulatedDepreciation, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox Margin="10" IsReadOnly="True"
+                             ui:ControlHelper.Header="{StaticResource ResidualValue}"
+                             Text="{Binding ResidualValue, Mode=OneWay}"/>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+    </TabControl>
 </ui:ContentDialog> 

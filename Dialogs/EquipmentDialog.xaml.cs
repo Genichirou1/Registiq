@@ -20,9 +20,25 @@ namespace Registiq.Dialogs
         {
             InitializeComponent();
             _databaseService = new DatabaseService();
+            PopulateAccountingChoices();
             Loaded += EquipmentDialog_Loaded;
         }
+        private void PopulateAccountingChoices()
+        {
+            var groups = new System.Collections.Generic.List<object> { null };
+            for (int i = 1; i <= 10; i++)
+            {
+                groups.Add(i);
+            }
+            DepreciationGroupComboBox.ItemsSource = groups;
 
+            AssetTypeComboBox.ItemsSource = new[]
+            {
+                GetString("AssetType_Movable"),
+                GetString("AssetType_Immovable"),
+                GetString("AssetType_ValuableMovable")
+            };
+        }
         private async void EquipmentDialog_Loaded(object sender, RoutedEventArgs e)
         {
             await LoadCategoriesAsync();

@@ -73,6 +73,17 @@ public partial class Inventory : INotifyPropertyChanged
         } 
     }
 
+    private string? _disposalReason;
+    public string? DisposalReason
+    {
+        get => _disposalReason;
+        set
+        {
+            _disposalReason = value;
+            OnPropertyChanged();
+        }
+    }
+
     private Employer? _employer;
     public virtual Employer? Employer 
     { 

@@ -73,6 +73,7 @@
                         <ComboBox x:Name="ReportTypeComboBox" Width="220" Margin="0,0,0,16" SelectionChanged="ReportTypeComboBox_SelectionChanged">
                             <ComboBoxItem Content="{DynamicResource ReportType_Equipment}"/>
                             <ComboBoxItem Content="{DynamicResource ReportType_Inventory}"/>
+                            <ComboBoxItem Content="{DynamicResource ReportType_Movements}"/>
                             <ComboBoxItem Content="{DynamicResource ReportType_Repairs}"/>
                             <ComboBoxItem Content="{DynamicResource ReportType_Consumables}"/>
                             <ComboBoxItem Content="{DynamicResource ReportType_Employees}"/>

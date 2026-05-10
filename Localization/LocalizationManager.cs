@@ -1,12 +1,14 @@
 using System;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Markup;
 
 namespace Registiq.Localization
 {
     public class LocalizationManager
     {
         private static LocalizationManager _instance;
+        private static bool _frameworkLanguageMetadataApplied;
         public static LocalizationManager Instance
         {
             get
@@ -27,6 +29,8 @@ namespace Registiq.Localization
         {
             try
             {
+                ApplyCulture("ru-RU");
+
                 var app = Application.Current;
                 var resources = app.Resources;
                 var mergedDictionaries = resources.MergedDictionaries;
@@ -55,9 +59,7 @@ namespace Registiq.Localization
         {
             try
             {
-                var culture = new CultureInfo(cultureName);
-                CultureInfo.CurrentCulture = culture;
-                CultureInfo.CurrentUICulture = culture;
+                ApplyCulture(cultureName);
 
                 var app = Application.Current;
                 var resources = app.Resources;
@@ -92,6 +94,33 @@ namespace Registiq.Localization
         public string GetString(string key)
         {
             return Application.Current.Resources[key] as string ?? key;
+        }
+
+        private static void ApplyCulture(string cultureName)
+        {
+            var culture = new CultureInfo(cultureName);
+            CultureInfo.CurrentCulture = culture;
+            CultureInfo.CurrentUICulture = culture;
+            CultureInfo.DefaultThreadCurrentCulture = culture;
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+            if (!_frameworkLanguageMetadataApplied)
+            {
+                FrameworkElement.LanguageProperty.OverrideMetadata(
+                    typeof(FrameworkElement),
+                    new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(culture.IetfLanguageTag)));
+                _frameworkLanguageMetadataApplied = true;
+            }
+
+            ApplyLanguageToOpenWindows(XmlLanguage.GetLanguage(culture.IetfLanguageTag));
+        }
+
+        private static void ApplyLanguageToOpenWindows(XmlLanguage language)
+        {
+            foreach (Window window in Application.Current.Windows)
+            {
+                window.Language = language;
+            }
         }
     }
 } 

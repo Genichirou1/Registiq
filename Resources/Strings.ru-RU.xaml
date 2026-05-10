@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:system="clr-namespace:System;assembly=mscorlib"
@@ -70,7 +70,7 @@
     <system:String x:Key="EditMenu">Правка</system:String>
     <system:String x:Key="View">Вид</system:String>
     <system:String x:Key="Help">Справка</system:String>
-    
+
     <!-- Навигация -->
     <system:String x:Key="Home">Главная</system:String>
     <system:String x:Key="Supplies">Поставки</system:String>
@@ -79,7 +79,7 @@
     <system:String x:Key="Reports">Отчеты</system:String>
     <system:String x:Key="Language">Язык</system:String>
     <system:String x:Key="SelectLanguage">Выберите язык</system:String>
-    
+
     <!-- Страницы -->
     <system:String x:Key="MaterialResponsibility">Материальная ответственность</system:String>
     <system:String x:Key="MaterialResponsibilityValue">Материальная ответственность</system:String>
@@ -93,8 +93,8 @@
     <system:String x:Key="Position">Должность</system:String>
     <system:String x:Key="Male">Мужской</system:String>
     <system:String x:Key="Female">Женский</system:String>
-    <system:String x:Key="SearchByName">Поиск по имени</system:String>
-    <system:String x:Key="FilterByGender">Фильтр по полу</system:String>
+    <system:String x:Key="SearchByName">Имя</system:String>
+    <system:String x:Key="FilterByGender">Пол</system:String>
     <system:String x:Key="IssuedEquipment">Выданное оборудование</system:String>
     <system:String x:Key="WrittenOffEquipment">Списанное оборудование</system:String>
     <system:String x:Key="StorageStatus">Статус хранения</system:String>
@@ -108,7 +108,7 @@
     <system:String x:Key="InRepair">В ремонте</system:String>
     <system:String x:Key="Available">Доступно</system:String>
     <system:String x:Key="MonthsInUse">В использовании</system:String>
-    
+
     <!-- Сообщения -->
     <system:String x:Key="SaveSuccess">Сохранено успешно</system:String>
     <system:String x:Key="DeleteConfirm">Вы уверены, что хотите удалить этот элемент?</system:String>
@@ -117,13 +117,13 @@
     <system:String x:Key="DisposeConfirm">Вы уверены, что хотите списать оборудование "{0}"?</system:String>
     <system:String x:Key="SaveError">Ошибка при сохранении: {0}</system:String>
     <system:String x:Key="Confirm">Подтверждение</system:String>
-    <system:String x:Key="FilterByPrice">Фильтр по цене</system:String>
+    <system:String x:Key="FilterByPrice">Цена</system:String>
     <system:String x:Key="BackupDescription">Создайте резервную копию вашей базы данных. Файл будет скопирован в папку Backups.</system:String>
     <system:String x:Key="AboutDescription">Информация о приложении и разработчике.</system:String>
     <system:String x:Key="AboutHeader">О программе</system:String>
     <system:String x:Key="Author">Автор: genichirou</system:String>
     <system:String x:Key="Settings">Настройки</system:String>
-    
+
     <!-- Стартовая страница -->
     <system:String x:Key="Welcome">Добро пожаловать</system:String>
     <system:String x:Key="SelectSection">Выберите раздел для работы</system:String>
@@ -140,7 +140,7 @@
     <system:String x:Key="RepairsDescription">Просмотр и управление ремонтами оборудования.</system:String>
     <system:String x:Key="SupplyDescription">Журнал поставок и управление поставками.</system:String>
     <system:String x:Key="StatisticsDescription">Статистика и аналитика по оборудованию и операциям.</system:String>
-    
+
     <!-- Регистрация и авторизация -->
     <system:String x:Key="WelcomeRegistration">Добро пожаловать!</system:String>
     <system:String x:Key="CreateAccount">Придумайте имя и пароль</system:String>
@@ -226,8 +226,8 @@
     <system:String x:Key="RepairStatus">Статус ремонта</system:String>
     <system:String x:Key="RepairNote">Примечание к ремонту</system:String>
     <system:String x:Key="EnterRepairNote">Введите примечание к ремонту</system:String>
-    <system:String x:Key="FilterByStatus">Фильтр по статусу</system:String>
-    <system:String x:Key="FilterByRequestDate">Фильтр по дате заявки</system:String>
+    <system:String x:Key="FilterByStatus">Статус</system:String>
+    <system:String x:Key="FilterByRequestDate">Дата заявки</system:String>
     <system:String x:Key="StatusPending">Ожидает</system:String>
     <system:String x:Key="StatusInProgress">В работе</system:String>
     <system:String x:Key="StatusCompleted">Завершен</system:String>
@@ -283,10 +283,10 @@
     <system:String x:Key="BackupFilter">Файлы бэкапа (*.db)|*.db|Все файлы (*.*)|*.*</system:String>
 
     <!-- Новый ключ -->
-    <system:String x:Key="FilterByAmount">Фильтр по количеству</system:String>
-    <system:String x:Key="FilterByDate">Фильтр по дате</system:String>
-    <system:String x:Key="SearchByEquipment">Поиск по оборудованию</system:String>
-    <system:String x:Key="SearchByEmployee">Поиск по сотруднику</system:String>
+    <system:String x:Key="FilterByAmount">Количество</system:String>
+    <system:String x:Key="FilterByDate">Дата</system:String>
+    <system:String x:Key="SearchByEquipment">Оборудование</system:String>
+    <system:String x:Key="SearchByEmployee">Сотрудник</system:String>
 
     <!-- Новый ключ -->
     <system:String x:Key="History">История</system:String>
@@ -299,20 +299,20 @@
     <system:String x:Key="InventoryHistory">История инвентаря</system:String>
     <system:String x:Key="Back">Назад</system:String>
     <system:String x:Key="Action">Действие</system:String>
-    <system:String x:Key="SearchByAction">Поиск по действию</system:String>
+    <system:String x:Key="SearchByAction">Действие</system:String>
     <system:String x:Key="TotalEquipmentValueDefault">Общая стоимость оборудования: 0 ₽</system:String>
     <system:String x:Key="TotalEquipmentCountDefault">Общее количество единиц оборудования: 0</system:String>
     <system:String x:Key="IssuedEquipmentCountDefault">Количество выданного оборудования: 0</system:String>
     <system:String x:Key="TotalEmployersCountDefault">Общее количество сотрудников: 0</system:String>
     <system:String x:Key="TotalSuppliesCountDefault">Общее количество расходных материалов: 0</system:String>
     <system:String x:Key="GitHubLink">GitHub: Genichirou</system:String>
-    
+
     <!-- Новые ключи для фильтров -->
-    <system:String x:Key="SearchByPosition">Поиск по должности</system:String>
-    <system:String x:Key="FilterByMaterialResponsibilityValue">Фильтр по мат. ответственности</system:String>
-    <system:String x:Key="FilterByCategory">Фильтр по категории</system:String>
-    <system:String x:Key="FilterByIssueDate">Фильтр по дате выдачи</system:String>
-    <system:String x:Key="FilterByNote">Фильтр по примечанию</system:String>
+    <system:String x:Key="SearchByPosition">Должность</system:String>
+    <system:String x:Key="FilterByMaterialResponsibilityValue">Мат. ответственность</system:String>
+    <system:String x:Key="FilterByCategory">Категория</system:String>
+    <system:String x:Key="FilterByIssueDate">Дата выдачи</system:String>
+    <system:String x:Key="FilterByNote">Примечание</system:String>
 
     <!-- Отчеты -->
     <system:String x:Key="ReportType_Equipment">Оборудование</system:String>
@@ -407,4 +407,36 @@
     <system:String x:Key="DeleteUserConfirm">Удалить пользователя "{0}"?</system:String>
     <system:String x:Key="UserOperationFailed">Не удалось выполнить операцию с пользователем. Проверьте права и уникальность имени.</system:String>
     <system:String x:Key="UserDeleteFailed">Не удалось удалить пользователя. Нельзя удалить себя или последнего владельца.</system:String>
-</ResourceDictionary> 
+
+    <!-- Унифицированная форма 0504031: бухгалтерский учёт -->
+    <system:String x:Key="AccountingTab">Бухгалтерский учёт</system:String>
+    <system:String x:Key="CardNumber">Номер карточки</system:String>
+    <system:String x:Key="OkofCode">Код по ОКОФ</system:String>
+    <system:String x:Key="DepreciationGroup">Амортизационная группа</system:String>
+    <system:String x:Key="AssetType">Вид объекта</system:String>
+    <system:String x:Key="AssetType_Movable">Движимое</system:String>
+    <system:String x:Key="AssetType_Immovable">Недвижимое</system:String>
+    <system:String x:Key="AssetType_ValuableMovable">Особо ценное движимое</system:String>
+    <system:String x:Key="AccountNumber">Номер счёта</system:String>
+    <system:String x:Key="AccountingAcceptanceDate">Дата принятия к учёту</system:String>
+    <system:String x:Key="BalanceValue">Балансовая стоимость (руб.)</system:String>
+    <system:String x:Key="AccumulatedDepreciation">Накопленная амортизация (руб.)</system:String>
+    <system:String x:Key="ResidualValue">Остаточная стоимость (руб.)</system:String>
+    <system:String x:Key="MovementHistory">История перемещений</system:String>
+    <system:String x:Key="AddMovement">Добавить перемещение</system:String>
+    <system:String x:Key="MovementAdded">Перемещение успешно добавлено.</system:String>
+    <system:String x:Key="PrintCard0504031">Печать карточки (ф.0504031)</system:String>
+    <system:String x:Key="Department">Подразделение</system:String>
+    <system:String x:Key="ResponsiblePerson">Материально ответственное лицо</system:String>
+    <system:String x:Key="DocumentName">Наименование документа</system:String>
+    <system:String x:Key="DocumentNumber">Номер документа</system:String>
+    <system:String x:Key="RepairCost">Сумма ремонта (руб.)</system:String>
+
+    <!-- Разделы инвентарной карточки -->
+    <system:String x:Key="InventoryCard_Title">ИНВЕНТАРНАЯ КАРТОЧКА УЧЁТА НЕФИНАНСОВЫХ АКТИВОВ № {0}</system:String>
+    <system:String x:Key="InventoryCard_Section1">1. Сведения об объекте</system:String>
+    <system:String x:Key="InventoryCard_Section2">2. Стоимость объекта и амортизация</system:String>
+    <system:String x:Key="InventoryCard_Section3">3. Сведения о принятии к учёту и о выбытии</system:String>
+    <system:String x:Key="InventoryCard_Section4">4. Сведения о ремонтах</system:String>
+    <system:String x:Key="InventoryCard_NoData">Нет данных</system:String>
+</ResourceDictionary>

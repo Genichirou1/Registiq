@@ -37,7 +37,10 @@ namespace Registiq.Pages
             SizeChanged += EquipmentPage_SizeChanged;
             EquipmentListView.SizeChanged += EquipmentListView_SizeChanged;
             TitleFilterTextBox.TextChanged += FilterChanged;
+            InventoryNumberFilterTextBox.TextChanged += FilterChanged;
             CategoryFilterComboBox.SelectionChanged += FilterChanged;
+            DepartmentFilterTextBox.TextChanged += FilterChanged;
+            ResponsibleFilterTextBox.TextChanged += FilterChanged;
             AmountSlider.ValueChanged += FilterChanged;
             PriceSlider.ValueChanged += FilterChanged;
             DateFilterPicker.SelectedDateChanged += FilterChanged;
@@ -45,8 +48,16 @@ namespace Registiq.Pages
 
         private async void EquipmentPage_Loaded(object sender, RoutedEventArgs e)
         {
+            ApplyPermissions();
             await LoadDataAsync();
             RecalculatePageSize();
+        }
+
+        private void ApplyPermissions()
+        {
+            bool canModifyAssets = UserRoleHelper.CanModifyAssets(UserSession.CurrentUser);
+            addButton.IsEnabled = canModifyAssets;
+            editButton.IsEnabled = canModifyAssets;
         }
 
         private void EquipmentPage_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -96,14 +107,20 @@ namespace Registiq.Pages
         {
             if (!IsLoaded) return;
             var title = TitleFilterTextBox.Text?.ToLower() ?? string.Empty;
+            var inventoryNumber = InventoryNumberFilterTextBox.Text?.ToLower() ?? string.Empty;
             var selectedCategory = CategoryFilterComboBox.SelectedItem as EquipmentCategory;
+            var department = DepartmentFilterTextBox.Text?.ToLower() ?? string.Empty;
+            var responsible = ResponsibleFilterTextBox.Text?.ToLower() ?? string.Empty;
             var maxAmount = AmountSlider.Value;
             var maxPrice = PriceSlider.Value;
             var selectedDate = DateFilterPicker.SelectedDate;
 
             filteredEquipment = allEquipment
                 .Where(item => (string.IsNullOrEmpty(title) || (item.Title != null && item.Title.ToLower().Contains(title)))
+                    && (string.IsNullOrEmpty(inventoryNumber) || (item.InventoryNumber != null && item.InventoryNumber.ToLower().Contains(inventoryNumber)))
                     && (selectedCategory == null || (item.CategoryId == selectedCategory.CategoryId))
+                    && (string.IsNullOrEmpty(department) || (item.CurrentDepartment != null && item.CurrentDepartment.ToLower().Contains(department)))
+                    && (string.IsNullOrEmpty(responsible) || (item.CurrentResponsiblePerson != null && item.CurrentResponsiblePerson.ToLower().Contains(responsible)))
                     && (!item.Amount.HasValue || item.Amount.Value <= maxAmount)
                     && (item.Price.HasValue && item.Price.Value <= maxPrice)
                     && (selectedDate == null || (item.DateLastReceipt.HasValue && item.DateLastReceipt.Value.Date == selectedDate.Value.Date)))
@@ -168,7 +185,7 @@ namespace Registiq.Pages
             var selectedEquipment = EquipmentListView.SelectedItem as Equipment;
             if (selectedEquipment == null)
             {
-                MessageBox.Show(GetString("SelectEquipmentToDelete"));
+                SnackbarService.ShowInfo(GetString("SelectEquipmentToDelete"), GetString("Information"));
                 return;
             }
 
@@ -184,7 +201,7 @@ namespace Registiq.Pages
                     bool success = await _databaseService.DeleteEquipmentAsync(selectedEquipment.ItemId);
                     if (success)
                     {
-                        MessageBox.Show(GetString("EquipmentDeleted"));
+                        SnackbarService.ShowSuccess(GetString("EquipmentDeleted"), GetString("Success"));
                         await LoadDataAsync();
                     }
                     else
@@ -214,7 +231,7 @@ namespace Registiq.Pages
             var selectedEquipment = EquipmentListView.SelectedItem as Equipment;
             if (selectedEquipment == null)
             {
-                MessageBox.Show(GetString("SelectEquipmentToEdit"));
+                SnackbarService.ShowInfo(GetString("SelectEquipmentToEdit"), GetString("Information"));
                 return;
             }
 
@@ -233,7 +250,18 @@ namespace Registiq.Pages
                     Amount = selectedEquipment.Amount,
                     Price = selectedEquipment.Price,
                     DateLastReceipt = selectedEquipment.DateLastReceipt,
-                    CategoryId = selectedEquipment.CategoryId
+                    CategoryId = selectedEquipment.CategoryId,
+                    CardNumber = selectedEquipment.CardNumber,
+                    InventoryNumber = selectedEquipment.InventoryNumber,
+                    OkofCode = selectedEquipment.OkofCode,
+                    DepreciationGroup = selectedEquipment.DepreciationGroup,
+                    AssetType = selectedEquipment.AssetType,
+                    AccountNumber = selectedEquipment.AccountNumber,
+                    AccountingAcceptanceDate = selectedEquipment.AccountingAcceptanceDate,
+                    BalanceValue = selectedEquipment.BalanceValue,
+                    AccumulatedDepreciation = selectedEquipment.AccumulatedDepreciation,
+                    CurrentDepartment = selectedEquipment.CurrentDepartment,
+                    CurrentResponsiblePerson = selectedEquipment.CurrentResponsiblePerson
                 }
             };
 
@@ -269,12 +297,12 @@ namespace Registiq.Pages
                         };
 
                         await _databaseService.AddEquipmentReceiptAsync(receipt);
-                        MessageBox.Show(GetString("EquipmentUpdated"));
+                        SnackbarService.ShowSuccess(GetString("EquipmentUpdated"), GetString("Success"));
                         await LoadDataAsync();
                     }
                     else
                     {
-                        MessageBox.Show(GetString("UpdateError"));
+                        SnackbarService.ShowWarning(GetString("UpdateError"), GetString("Error"));
                     }
                 }
                 catch (Exception ex)
@@ -331,18 +359,18 @@ namespace Registiq.Pages
                         
                         if (isNewEquipment)
                         {
-                            MessageBox.Show(GetString("EquipmentAdded"));
+                            SnackbarService.ShowSuccess(GetString("EquipmentAdded"), GetString("Success"));
                         }
                         else
                         {
-                            MessageBox.Show(GetString("EquipmentUpdated"));
+                            SnackbarService.ShowSuccess(GetString("EquipmentUpdated"), GetString("Success"));
                         }
                         
                         await LoadDataAsync();
                     }
                     else
                     {
-                        MessageBox.Show(GetString("AddError"));
+                        SnackbarService.ShowWarning(GetString("AddError"), GetString("Error"));
                     }
                 }
                 catch (Exception ex)
@@ -356,6 +384,52 @@ namespace Registiq.Pages
         {
             MainWindow mainWindow = Application.Current.MainWindow as MainWindow;
             mainWindow.NavigateToPage(new SuppliesPage());
+        }
+        private async void printCardButton_Click(object sender, RoutedEventArgs e)
+        {
+            var selectedEquipment = EquipmentListView.SelectedItem as Equipment;
+            if (selectedEquipment == null)
+            {
+                SnackbarService.ShowWarning(GetString("SelectEquipment"), GetString("Error"));
+                return;
+            }
+
+            var saveDialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "Excel Files (*.xlsx)|*.xlsx",
+                FileName = $"InventoryCard_{selectedEquipment.CardNumber ?? selectedEquipment.ItemId.ToString()}_{DateTime.Now:yyyyMMdd}.xlsx"
+            };
+            if (saveDialog.ShowDialog() != true) return;
+
+            try
+            {
+                var service = new InventoryCardService(_databaseService);
+                var ok = await service.GenerateInventoryCardAsync(selectedEquipment.ItemId, saveDialog.FileName);
+                if (!ok)
+                {
+                    MessageBox.Show(GetString("EquipmentNotFound"), GetString("Error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                if (Registiq.Properties.Settings.Default.OpenExcelAfterExport)
+                {
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(saveDialog.FileName)
+                        {
+                            UseShellExecute = true
+                        });
+                    }
+                    catch
+                    {
+                    }
+                }
+                SnackbarService.ShowSuccess(GetString("ExportSuccess"), GetString("Success"));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"{GetString("Error")}: {ex.Message}", GetString("Error"), MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

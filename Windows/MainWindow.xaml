@@ -23,7 +23,7 @@
         
         <ui:NavigationView x:Name="nvMain" 
                    IsTabStop="False"
-                   PaneDisplayMode="Top"
+                   PaneDisplayMode="LeftCompact"
                    SelectionChanged="NavView_SelectionChanged"
                    IsBackButtonVisible="Collapsed"
                    Visibility="Collapsed">
@@ -63,6 +63,12 @@
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
 
+                <ui:NavigationViewItem Content="{DynamicResource MovementHistory}" Tag="Movements">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.History}"/>
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                
                 <ui:NavigationViewItem Content="{DynamicResource Statistics}" Tag="Statistics">
                     <ui:NavigationViewItem.Icon>
                         <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.PieSingle}"/>
@@ -89,7 +95,82 @@
                 </ui:NavigationViewItem>
             </ui:NavigationView.FooterMenuItems>
             
-            <ui:Frame x:Name="contentFrame" Margin="0,0,0,0" />
+            <Grid>
+                <ui:Frame x:Name="contentFrame" Margin="0,0,0,0" />
+
+                <Border x:Name="SnackbarHost"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Bottom"
+                        Margin="24"
+                        Padding="16,14"
+                        Background="#FF1F1F1F"
+                        BorderBrush="#22000000"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Opacity="0"
+                        Visibility="Collapsed"
+                        Panel.ZIndex="1000"
+                        RenderTransformOrigin="0.5,0.5">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="SnackbarTransform" Y="32" />
+                    </Border.RenderTransform>
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="24"
+                                          ShadowDepth="0"
+                                          Opacity="0.24"
+                                          Color="#FF000000" />
+                    </Border.Effect>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock x:Name="SnackbarIconText"
+                                   Grid.Column="0"
+                                   Margin="0,0,12,0"
+                                   VerticalAlignment="Top"
+                                   FontFamily="Segoe Fluent Icons"
+                                   FontSize="18"
+                                   Foreground="White"
+                                   Text="&#xE73E;" />
+
+                        <StackPanel Grid.Column="1"
+                                    VerticalAlignment="Center">
+                            <TextBlock x:Name="SnackbarTitleText"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="White"
+                                       TextWrapping="Wrap"
+                                       Visibility="Collapsed" />
+                            <TextBlock x:Name="SnackbarMessageText"
+                                       Margin="0,2,0,0"
+                                       FontSize="13"
+                                       Foreground="#E5FFFFFF"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Button x:Name="SnackbarCloseButton"
+                                Grid.Column="2"
+                                Width="28"
+                                Height="28"
+                                Margin="12,0,0,0"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Click="SnackbarCloseButton_Click"
+                                Cursor="Hand">
+                            <TextBlock HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontFamily="Segoe Fluent Icons"
+                                       FontSize="12"
+                                       Foreground="#CCFFFFFF"
+                                       Text="&#xE711;" />
+                        </Button>
+                    </Grid>
+                </Border>
+            </Grid>
         </ui:NavigationView>
     </Grid>
 </Window>

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Registiq.Context;
 using Registiq.Entities;
 using System;
@@ -183,6 +183,8 @@ namespace Registiq.Services
         {
             return await _context.Equipment
                 .Include(e => e.Category)
+                .Include(e => e.Movements)
+                .Include(e => e.Repairs)
                 .FirstOrDefaultAsync(e => e.ItemId == id);
         }
 
@@ -235,7 +237,17 @@ namespace Registiq.Services
                         .ToListAsync();
                     
                     _context.EquipmentReceipts.RemoveRange(relatedReceipts);
-                    
+
+                    var relatedMovements = await _context.EquipmentMovements
+                        .Where(m => m.EquipmentId == id)
+                        .ToListAsync();
+                    _context.EquipmentMovements.RemoveRange(relatedMovements);
+
+                    var relatedEquipmentRepairs = await _context.EquipmentRepairs
+                        .Where(r => r.EquipmentId == id)
+                        .ToListAsync();
+                    _context.EquipmentRepairs.RemoveRange(relatedEquipmentRepairs);
+
                     _context.Equipment.Remove(equipment);
                     await _context.SaveChangesAsync();
                     return true;
@@ -370,6 +382,7 @@ namespace Registiq.Services
                     existingInventory.EmployerId = inventory.EmployerId;
                     existingInventory.DateDebiting = inventory.DateDebiting;
                     existingInventory.Note = inventory.Note;
+                    existingInventory.DisposalReason = inventory.DisposalReason;
                     existingInventory.ItemId = inventory.ItemId;
                     
                     await _context.SaveChangesAsync();
@@ -595,6 +608,17 @@ namespace Registiq.Services
                     existingEquipment.Price = equipment.Price; 
                     existingEquipment.DateLastReceipt = equipment.DateLastReceipt;
                     existingEquipment.CategoryId = equipment.CategoryId;
+                    existingEquipment.CardNumber = equipment.CardNumber;
+                    existingEquipment.InventoryNumber = equipment.InventoryNumber;
+                    existingEquipment.OkofCode = equipment.OkofCode;
+                    existingEquipment.DepreciationGroup = equipment.DepreciationGroup;
+                    existingEquipment.AssetType = equipment.AssetType;
+                    existingEquipment.AccountNumber = equipment.AccountNumber;
+                    existingEquipment.AccountingAcceptanceDate = equipment.AccountingAcceptanceDate;
+                    existingEquipment.BalanceValue = equipment.BalanceValue;
+                    existingEquipment.AccumulatedDepreciation = equipment.AccumulatedDepreciation;
+                    existingEquipment.CurrentDepartment = equipment.CurrentDepartment;
+                    existingEquipment.CurrentResponsiblePerson = equipment.CurrentResponsiblePerson;
                     
                     _context.Equipment.Update(existingEquipment);
                     await _context.SaveChangesAsync();
@@ -727,7 +751,85 @@ namespace Registiq.Services
                 return false;
             }
         }
+        // Equipment movements (форма 0504031, раздел "Сведения о принятии к учёту и о выбытии")
+        public async Task<List<EquipmentMovement>> GetAllEquipmentMovementsAsync()
+        {
+            return await _context.EquipmentMovements
+                .Include(m => m.Equipment)
+                .OrderByDescending(m => m.MovementDate)
+                .ToListAsync();
+        }
 
+        public async Task<List<EquipmentMovement>> GetMovementsByEquipmentIdAsync(int equipmentId)
+        {
+            return await _context.EquipmentMovements
+                .Include(m => m.Equipment)
+                .Where(m => m.EquipmentId == equipmentId)
+                .OrderBy(m => m.MovementDate)
+                .ToListAsync();
+        }
+
+        public async Task<bool> AddEquipmentMovementAsync(EquipmentMovement movement)
+        {
+            try
+            {
+                _context.EquipmentMovements.Add(movement);
+                var equipment = await _context.Equipment.FirstOrDefaultAsync(e => e.ItemId == movement.EquipmentId);
+                if (equipment != null)
+                {
+                    equipment.CurrentDepartment = movement.Department;
+                    equipment.CurrentResponsiblePerson = movement.ResponsiblePerson;
+                }
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task<bool> DeleteEquipmentMovementAsync(int id)
+        {
+            try
+            {
+                var movement = await _context.EquipmentMovements.FindAsync(id);
+                if (movement != null)
+                {
+                    _context.EquipmentMovements.Remove(movement);
+                    await _context.SaveChangesAsync();
+                    return true;
+                }
+                return false;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // Equipment-level repairs (форма 0504031, раздел "Сведения о ремонтах")
+        public async Task<List<EquipmentRepair>> GetRepairsByEquipmentIdAsync(int equipmentId)
+        {
+            return await _context.EquipmentRepairs
+                .Where(r => r.EquipmentId == equipmentId)
+                .OrderBy(r => r.RepairDate)
+                .ToListAsync();
+        }
+
+        public async Task<bool> AddEquipmentRepairAsync(EquipmentRepair repair)
+        {
+            try
+            {
+                _context.EquipmentRepairs.Add(repair);
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
         public void Dispose()
         {
             _context?.Dispose();
@@ -744,3 +846,4 @@ namespace Registiq.Services
         }
     }
 } 
+

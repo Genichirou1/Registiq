@@ -20,14 +20,16 @@
                                FontSize="32" FontWeight="Bold"
                                VerticalAlignment="Center" />
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                        <Button Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}"
+                        <Button x:Name="IssueButton"
+                                Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}"
                                 Click="issueButton_Click" Margin="5,0">
                             <ui:IconAndText Content="{StaticResource IssueEquipment}" Icon="{x:Static ui:SegoeFluentIcons.Send}" />
                         </Button>
-                        <Button Click="disposeButton_Click" Margin="5,0">
+                        <Button x:Name="DisposeButton" Click="disposeButton_Click" Margin="5,0">
                             <ui:IconAndText Content="{StaticResource DisposeEquipment}" Icon="{x:Static ui:SegoeFluentIcons.Blocked2}" />
                         </Button>
-                        <Button Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}"
+                        <Button x:Name="RegisterRepairButton"
+                                Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}"
                                 Background="Orange" Click="registerRepairButton_Click" Margin="5,0">
                             <ui:IconAndText Content="{StaticResource Repairs}" Icon="{x:Static ui:SegoeFluentIcons.DeveloperTools}" />
                         </Button>
@@ -39,9 +41,9 @@
 
             <Grid Height="600">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="6*" />
                     <ColumnDefinition Width="24"/>
-                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="1*" />
                 </Grid.ColumnDefinitions>
 
                 <Border Grid.Column="0"

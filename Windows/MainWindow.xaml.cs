@@ -15,6 +15,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Media.Animation;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Registiq.Localization;
@@ -35,6 +36,9 @@ namespace Registiq
     {
         private string _loggedInUsername;
         private User _currentUser;
+        private readonly Queue<SnackbarMessage> _snackbarQueue = new();
+        private CancellationTokenSource _snackbarCancellationTokenSource = new();
+        private bool _isProcessingSnackbarQueue;
 
         public MainWindow()
         {
@@ -42,6 +46,8 @@ namespace Registiq
             ApplyNavigationPanePosition();
             this.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             ApplySavedTheme();
+            SnackbarService.Requested += OnSnackbarRequested;
+            Closed += MainWindow_Closed;
             _ = InitializeAsync();
         }
 
@@ -86,6 +92,8 @@ namespace Registiq
         {
             try
             {
+                await SchemaUpdater.EnsureInventoryCardSchemaAsync();
+
                 using (var databaseService = new DatabaseService())
                 {
                     await databaseService.NormalizeUsersAsync();
@@ -218,6 +226,9 @@ namespace Registiq
                     case "Statistics":
                         NavigateToPage(new StatisticsPage());
                         break;
+                    case "Movements":
+                        NavigateToPage(new MovementHistoryPage());
+                        break;
                     case "Reports":
                         NavigateToPage(new ReportsPage());
                         break;
@@ -265,6 +276,133 @@ namespace Registiq
             }
 
             ShowStartPage();
+        }
+
+        private void OnSnackbarRequested(object sender, SnackbarMessage snackbarMessage)
+        {
+            _snackbarQueue.Enqueue(snackbarMessage);
+
+            if (!_isProcessingSnackbarQueue)
+            {
+                _ = ProcessSnackbarQueueAsync();
+            }
+        }
+
+        private async Task ProcessSnackbarQueueAsync()
+        {
+            _isProcessingSnackbarQueue = true;
+
+            try
+            {
+                while (_snackbarQueue.Count > 0)
+                {
+                    var snackbarMessage = _snackbarQueue.Dequeue();
+                    await ShowSnackbarAsync(snackbarMessage);
+                }
+            }
+            finally
+            {
+                _isProcessingSnackbarQueue = false;
+            }
+        }
+
+        private async Task ShowSnackbarAsync(SnackbarMessage snackbarMessage)
+        {
+            ResetSnackbarCancellation();
+            ApplySnackbarVisuals(snackbarMessage);
+
+            SnackbarHost.Visibility = Visibility.Visible;
+            await AnimateSnackbarAsync(show: true);
+
+            try
+            {
+                await Task.Delay(snackbarMessage.Duration, _snackbarCancellationTokenSource.Token);
+            }
+            catch (TaskCanceledException)
+            {
+            }
+
+            await AnimateSnackbarAsync(show: false);
+            SnackbarHost.Visibility = Visibility.Collapsed;
+        }
+
+        private void ApplySnackbarVisuals(SnackbarMessage snackbarMessage)
+        {
+            SnackbarTitleText.Text = snackbarMessage.Title ?? string.Empty;
+            SnackbarTitleText.Visibility = string.IsNullOrWhiteSpace(snackbarMessage.Title)
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+            SnackbarMessageText.Text = snackbarMessage.Message;
+
+            string brushKey;
+            string icon;
+
+            switch (snackbarMessage.Type)
+            {
+                case SnackbarType.Success:
+                    brushKey = "SystemFillColorSuccessBrush";
+                    icon = "\uE73E";
+                    break;
+                case SnackbarType.Warning:
+                    brushKey = "SystemFillColorCautionBrush";
+                    icon = "\uE7BA";
+                    break;
+                case SnackbarType.Error:
+                    brushKey = "SystemFillColorCriticalBrush";
+                    icon = "\uEA39";
+                    break;
+                default:
+                    brushKey = "SystemFillColorAttentionBrush";
+                    icon = "\uE946";
+                    break;
+            }
+
+            SnackbarHost.SetResourceReference(Border.BackgroundProperty, brushKey);
+            SnackbarIconText.Text = icon;
+        }
+
+        private async Task AnimateSnackbarAsync(bool show)
+        {
+            var opacityAnimation = new DoubleAnimation
+            {
+                To = show ? 1 : 0,
+                Duration = TimeSpan.FromMilliseconds(show ? 220 : 180),
+                EasingFunction = new CubicEase
+                {
+                    EasingMode = show ? EasingMode.EaseOut : EasingMode.EaseIn
+                }
+            };
+
+            var translateAnimation = new DoubleAnimation
+            {
+                To = show ? 0 : 32,
+                Duration = opacityAnimation.Duration,
+                EasingFunction = opacityAnimation.EasingFunction
+            };
+
+            SnackbarHost.BeginAnimation(OpacityProperty, opacityAnimation);
+            SnackbarTransform.BeginAnimation(TranslateTransform.YProperty, translateAnimation);
+
+            await Task.Delay(opacityAnimation.Duration.TimeSpan);
+        }
+
+        private void SnackbarCloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            _snackbarCancellationTokenSource.Cancel();
+        }
+
+        private void ResetSnackbarCancellation()
+        {
+            _snackbarCancellationTokenSource.Cancel();
+            _snackbarCancellationTokenSource.Dispose();
+            _snackbarCancellationTokenSource = new CancellationTokenSource();
+        }
+
+        private void MainWindow_Closed(object sender, EventArgs e)
+        {
+            SnackbarService.Requested -= OnSnackbarRequested;
+            _snackbarCancellationTokenSource.Cancel();
+            _snackbarCancellationTokenSource.Dispose();
         }
     }
 }

@@ -35,7 +35,12 @@
                                 Margin="5,0">
                             <ui:IconAndText Content="{StaticResource Supply}" Icon="{x:Static ui:SegoeFluentIcons.KnowledgeArticle}" />
                         </Button>
-                    </StackPanel>
+                    <Button x:Name="printCardButton"
+                                Click="printCardButton_Click"
+                                Margin="5,0">
+                        <ui:IconAndText Content="{StaticResource PrintCard0504031}" Icon="{x:Static ui:SegoeFluentIcons.Print}" />
+                    </Button>
+                </StackPanel>
                 </DockPanel>
 
             <Grid Height="600">
@@ -62,6 +67,9 @@
                                   gs:GridViewSort.AutoSort="True">
                             <ListView.View>
                                 <GridView>
+                                    <GridViewColumn Header="{StaticResource InventoryNumber}"
+                                                    DisplayMemberBinding="{Binding InventoryNumber}"
+                                                    gs:GridViewSort.PropertyName="InventoryNumber" />
                                     <GridViewColumn Header="{StaticResource EquipmentName}" 
                                                     DisplayMemberBinding="{Binding Title}"
                                                     gs:GridViewSort.PropertyName="Title" />
@@ -74,6 +82,12 @@
                                     <GridViewColumn Header="{StaticResource Category}" 
                                                     DisplayMemberBinding="{Binding Category.Name}"
                                                     gs:GridViewSort.PropertyName="Category.Name" />
+                                    <GridViewColumn Header="{StaticResource Department}"
+                                                    DisplayMemberBinding="{Binding CurrentDepartment}"
+                                                    gs:GridViewSort.PropertyName="CurrentDepartment" />
+                                    <GridViewColumn Header="{StaticResource ResponsiblePerson}"
+                                                    DisplayMemberBinding="{Binding CurrentResponsiblePerson}"
+                                                    gs:GridViewSort.PropertyName="CurrentResponsiblePerson" />
                                     <GridViewColumn Header="{StaticResource Date}" 
                                                     DisplayMemberBinding="{Binding DateLastReceipt, StringFormat=dd.MM.yyyy}"
                                                     gs:GridViewSort.PropertyName="DateLastReceipt" />
@@ -118,12 +132,24 @@
                                  ui:ControlHelper.Header="{StaticResource SearchByEquipment}"
                                  TextChanged="FilterChanged"
                                  Margin="0,0,0,10"/>
+                        <TextBox x:Name="InventoryNumberFilterTextBox"
+                                 ui:ControlHelper.Header="{StaticResource InventoryNumber}"
+                                 TextChanged="FilterChanged"
+                                 Margin="0,0,0,10"/>
                         <ComboBox x:Name="CategoryFilterComboBox"
                                   ui:ControlHelper.Header="{StaticResource FilterByCategory}"
                                   DisplayMemberPath="Name"
                                   SelectedValuePath="CategoryId"
                                   SelectionChanged="FilterChanged"
                                   Margin="0,0,0,10"/>
+                        <TextBox x:Name="DepartmentFilterTextBox"
+                                 ui:ControlHelper.Header="{StaticResource Department}"
+                                 TextChanged="FilterChanged"
+                                 Margin="0,0,0,10"/>
+                        <TextBox x:Name="ResponsibleFilterTextBox"
+                                 ui:ControlHelper.Header="{StaticResource ResponsiblePerson}"
+                                 TextChanged="FilterChanged"
+                                 Margin="0,0,0,10"/>
                         <Slider x:Name="AmountSlider"
                                 ui:ControlHelper.Header="{StaticResource FilterByAmount}"
                                 Minimum="0" Maximum="1000"

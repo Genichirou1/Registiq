@@ -46,8 +46,17 @@ namespace Registiq.Pages
 
         private async void InventoryPage_Loaded(object sender, RoutedEventArgs e)
         {
+            ApplyPermissions();
             await LoadInventoryDataAsync();
             RecalculatePageSize();
+        }
+
+        private void ApplyPermissions()
+        {
+            bool canModifyAssets = UserRoleHelper.CanModifyAssets(UserSession.CurrentUser);
+            IssueButton.IsEnabled = canModifyAssets;
+            DisposeButton.IsEnabled = canModifyAssets;
+            RegisterRepairButton.IsEnabled = canModifyAssets;
         }
 
         private void InventoryPage_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -178,21 +187,47 @@ namespace Registiq.Pages
             if (result != MessageBoxResult.Yes)
                 return;
 
+            var dialog = new DisposeEquipmentDialog
+            {
+                Title = GetString("DisposeEquipment"),
+                PrimaryButtonText = GetString("Save"),
+                CloseButtonText = GetString("Cancel"),
+                DefaultButton = ContentDialogButton.Primary
+            };
+
+            var dialogResult = await dialog.ShowAsync();
+            if (dialogResult != ContentDialogResult.Primary || !dialog.ValidateFields())
+            {
+                return;
+            }
+
             try
             {
                 selectedInventory.Status = GetString("Disposed");
-                selectedInventory.DateDebiting = DateTime.Now;
+                selectedInventory.DateDebiting = dialog.DisposalDate;
+                selectedInventory.DisposalReason = dialog.DisposalReason;
+                selectedInventory.Note = string.IsNullOrWhiteSpace(dialog.Note)
+                    ? dialog.DisposalReason
+                    : dialog.Note;
 
                 bool success = await _databaseService.UpdateInventoryAsync(selectedInventory);
                 if (success)
                 {
+                    var equipment = selectedInventory.Item ?? await _databaseService.GetEquipmentByIdAsync(selectedInventory.ItemId ?? 0);
+                    if (equipment != null)
+                    {
+                        equipment.CurrentDepartment = null;
+                        equipment.CurrentResponsiblePerson = null;
+                        await _databaseService.UpdateEquipmentAsync(equipment);
+                    }
+
                     await _databaseService.AddInventoryHistoryAsync(new InventoryHistory
                     {
                         InventoryNumber = selectedInventory.InventoryNumber,
                         EmployerId = selectedInventory.EmployerId,
                         Action = GetString("Disposed"),
                         DateChange = DateTime.Now,
-                        Note = GetString("WrittenOffEquipment")
+                        Note = $"{GetString("WrittenOffEquipment")}: {dialog.DisposalReason}"
                     });
                     await LoadInventoryDataAsync();
                     EquipmentListView.Items.Refresh();
@@ -229,13 +264,14 @@ namespace Registiq.Pages
                 var newInventoryItem = dialog.DataContext as Inventory;
                 if (newInventoryItem.ItemId == 0 || newInventoryItem.EmployerId == 0)
                 {
-                    MessageBox.Show(GetString("FillAllFields"));
+                    SnackbarService.ShowWarning(GetString("FillAllFields"), GetString("Information"));
                     return;
                 }
 
                 try
                 {
                     var equipment = await _databaseService.GetEquipmentByIdAsync(newInventoryItem.ItemId.Value);
+                    var employer = await _databaseService.GetEmployerByIdAsync(newInventoryItem.EmployerId.Value);
                     if (equipment != null && equipment.Amount > 0)
                     {
                         equipment.Amount--;
@@ -243,6 +279,18 @@ namespace Registiq.Pages
 
                         newInventoryItem.Status = GetString("Working");
                         await _databaseService.AddInventoryAsync(newInventoryItem);
+
+                        await _databaseService.AddEquipmentMovementAsync(new EquipmentMovement
+                        {
+                            EquipmentId = equipment.ItemId,
+                            MovementDate = newInventoryItem.DateDebiting ?? DateTime.Now,
+                            DocumentName = GetString("IssueEquipment"),
+                            DocumentNumber = newInventoryItem.InventoryNumber > 0
+                                ? newInventoryItem.InventoryNumber.ToString()
+                                : null,
+                            Department = employer?.Post,
+                            ResponsiblePerson = employer?.FullName
+                        });
 
                         await _databaseService.AddInventoryHistoryAsync(new InventoryHistory
                         {
@@ -253,13 +301,13 @@ namespace Registiq.Pages
                             Note = GetString("IssuedEquipment")
                         });
 
-                        MessageBox.Show(GetString("EquipmentIssued"));
+                        SnackbarService.ShowSuccess(GetString("EquipmentIssued"), GetString("Success"));
                         await LoadInventoryDataAsync();
                         EquipmentListView.Items.Refresh();
                     }
                     else
                     {
-                        MessageBox.Show(GetString("EquipmentNotAvailable"));
+                        SnackbarService.ShowWarning(GetString("EquipmentNotAvailable"), GetString("Information"));
                     }
                 }
                 catch (Exception ex)
@@ -274,7 +322,7 @@ namespace Registiq.Pages
             var selectedInventory = EquipmentListView.SelectedItem as Inventory;
             if (selectedInventory == null)
             {
-                MessageBox.Show(GetString("SelectInventoryForRepair"));
+                SnackbarService.ShowInfo(GetString("SelectInventoryForRepair"), GetString("Information"));
                 return;
             }
 
@@ -299,7 +347,7 @@ namespace Registiq.Pages
             var selectedInventory = EquipmentListView.SelectedItem as Inventory;
             if (selectedInventory == null)
             {
-                MessageBox.Show(GetString("SelectInventoryForHistory"));
+                SnackbarService.ShowInfo(GetString("SelectInventoryForHistory"), GetString("Information"));
                 return;
             }
             var historyPage = new InventoryHistoryPage(selectedInventory.InventoryNumber);
