@@ -68,7 +68,7 @@
                         <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.History}"/>
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
-                
+
                 <ui:NavigationViewItem Content="{DynamicResource Statistics}" Tag="Statistics">
                     <ui:NavigationViewItem.Icon>
                         <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.PieSingle}"/>
@@ -80,8 +80,14 @@
                         <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.ReportDocument}"/>
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
+                
+                <ui:NavigationViewItem Content="{DynamicResource RoomMap}" Tag="RoomMap">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.MapLayers}"/>
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>
-
+            
             <ui:NavigationView.FooterMenuItems>
                 <ui:NavigationViewItem Content="{DynamicResource Settings}" Tag="Settings">
                     <ui:NavigationViewItem.Icon>

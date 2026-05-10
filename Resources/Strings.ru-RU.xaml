@@ -439,4 +439,31 @@
     <system:String x:Key="InventoryCard_Section3">3. Сведения о принятии к учёту и о выбытии</system:String>
     <system:String x:Key="InventoryCard_Section4">4. Сведения о ремонтах</system:String>
     <system:String x:Key="InventoryCard_NoData">Нет данных</system:String>
+
+    <!-- Карта помещений -->
+    <system:String x:Key="RoomMap">Карта помещений</system:String>
+    <system:String x:Key="DrawMode">Режим рисования</system:String>
+    <system:String x:Key="DeleteRoom">Удалить помещение</system:String>
+    <system:String x:Key="ClearAll">Очистить всё</system:String>
+    <system:String x:Key="RoomName">Название помещения</system:String>
+    <system:String x:Key="EquipmentInRoom">Оборудование в помещении</system:String>
+    <system:String x:Key="AddEquipmentToRoom">Добавить</system:String>
+    <system:String x:Key="RemoveEquipmentFromRoom">Убрать</system:String>
+    <system:String x:Key="NoRoomSelected">Помещение не выбрано</system:String>
+    <system:String x:Key="DrawRoomHint">Включите режим рисования и выделите область на карте для создания помещения. Нажмите на помещение, чтобы выбрать его.</system:String>
+    <system:String x:Key="DragEquipmentHint">Перетащите оборудование на другое помещение для переноса.</system:String>
+    <system:String x:Key="RoomMapSaved">Карта сохранена</system:String>
+    <system:String x:Key="EnterRoomName">Введите название помещения</system:String>
+    <system:String x:Key="NewRoom">Новое помещение</system:String>
+    <system:String x:Key="SelectEquipmentToAdd">Выберите оборудование для добавления</system:String>
+    <system:String x:Key="EquipmentAddedToRoom">Оборудование добавлено в помещение</system:String>
+    <system:String x:Key="EquipmentMovedToRoom">Оборудование перенесено в помещение</system:String>
+    <system:String x:Key="EquipmentRemovedFromRoom">Оборудование убрано из помещения</system:String>
+    <system:String x:Key="ConfirmDeleteRoom">Вы уверены, что хотите удалить это помещение?</system:String>
+    <system:String x:Key="RoomDeleted">Помещение удалено</system:String>
+    <system:String x:Key="ConfirmClearAll">Вы уверены, что хотите удалить все помещения?</system:String>
+    <system:String x:Key="AllRoomsCleared">Все помещения удалены</system:String>
+    <system:String x:Key="SelectEquipmentFirst">Сначала выберите оборудование из списка.</system:String>
+    <system:String x:Key="RoomNameRequired">Название помещения не может быть пустым.</system:String>
+    <system:String x:Key="EquipmentCount">{0} ед.</system:String>
 </ResourceDictionary>

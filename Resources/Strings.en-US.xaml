@@ -444,4 +444,30 @@
     <system:String x:Key="InventoryCard_Section3">3. Acceptance and disposal records</system:String>
     <system:String x:Key="InventoryCard_Section4">4. Repair records</system:String>
     <system:String x:Key="InventoryCard_NoData">No data</system:String>
+    <!-- Room Map -->
+    <system:String x:Key="RoomMap">Room Map</system:String>
+    <system:String x:Key="DrawMode">Draw Mode</system:String>
+    <system:String x:Key="DeleteRoom">Delete Room</system:String>
+    <system:String x:Key="ClearAll">Clear All</system:String>
+    <system:String x:Key="RoomName">Room name</system:String>
+    <system:String x:Key="EquipmentInRoom">Equipment in room</system:String>
+    <system:String x:Key="AddEquipmentToRoom">Add</system:String>
+    <system:String x:Key="RemoveEquipmentFromRoom">Remove</system:String>
+    <system:String x:Key="NoRoomSelected">No room selected</system:String>
+    <system:String x:Key="DrawRoomHint">Enable Draw Mode and drag on the map to create a room. Click a room to select it.</system:String>
+    <system:String x:Key="DragEquipmentHint">Drag equipment onto another room to move it between rooms.</system:String>
+    <system:String x:Key="RoomMapSaved">Map saved</system:String>
+    <system:String x:Key="EnterRoomName">Enter room name</system:String>
+    <system:String x:Key="NewRoom">New Room</system:String>
+    <system:String x:Key="SelectEquipmentToAdd">Select equipment to add</system:String>
+    <system:String x:Key="EquipmentAddedToRoom">Equipment added to room</system:String>
+    <system:String x:Key="EquipmentMovedToRoom">Equipment moved to room</system:String>
+    <system:String x:Key="EquipmentRemovedFromRoom">Equipment removed from room</system:String>
+    <system:String x:Key="ConfirmDeleteRoom">Are you sure you want to delete this room?</system:String>
+    <system:String x:Key="RoomDeleted">Room deleted</system:String>
+    <system:String x:Key="ConfirmClearAll">Are you sure you want to delete all rooms?</system:String>
+    <system:String x:Key="AllRoomsCleared">All rooms cleared</system:String>
+    <system:String x:Key="SelectEquipmentFirst">Select equipment from the list first.</system:String>
+    <system:String x:Key="RoomNameRequired">Room name cannot be empty.</system:String>
+    <system:String x:Key="EquipmentCount">{0} items</system:String>
 </ResourceDictionary>

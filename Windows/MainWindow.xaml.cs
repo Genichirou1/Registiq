@@ -232,6 +232,9 @@ namespace Registiq
                     case "Reports":
                         NavigateToPage(new ReportsPage());
                         break;
+                    case "RoomMap":
+                        NavigateToPage(new RoomMapPage());
+                        break;
                     case "Settings":
                         NavigateToPage(new SettingsPage(_currentUser));
                         break;
