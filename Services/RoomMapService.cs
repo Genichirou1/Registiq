@@ -1,6 +1,4 @@
 ﻿using Registiq.Entities;
-using System.IO;
-using System.Text.Json;
 using System;
 using System.IO;
 using System.Text.Json;
@@ -20,23 +18,43 @@ namespace Registiq.Services
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
                 if (!File.Exists(FilePath))
-                    return new RoomLayout();
+                    return CreateDefaultLayout();
 
                 var json = await File.ReadAllTextAsync(FilePath);
-                return JsonSerializer.Deserialize<RoomLayout>(json) ?? new RoomLayout();
+                var layout = JsonSerializer.Deserialize<RoomLayout>(json) ?? new RoomLayout();
+
+                // Migrate legacy format: Rooms list without Floors
+                if (layout.Floors.Count == 0)
+                {
+                    var floor = new FloorData { Name = "Этаж 1", Order = 0 };
+                    if (layout.Rooms?.Count > 0)
+                        floor.Rooms = layout.Rooms;
+                    layout.Floors.Add(floor);
+                    layout.Rooms = null;
+                }
+
+                return layout;
             }
             catch
             {
-                return new RoomLayout();
+                return CreateDefaultLayout();
             }
         }
 
         public static async Task SaveAsync(RoomLayout layout)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+            layout.Rooms = null; // don't persist legacy field
             var options = new JsonSerializerOptions { WriteIndented = true };
             var json = JsonSerializer.Serialize(layout, options);
             await File.WriteAllTextAsync(FilePath, json);
+        }
+
+        private static RoomLayout CreateDefaultLayout()
+        {
+            var layout = new RoomLayout();
+            layout.Floors.Add(new FloorData { Name = "Этаж 1", Order = 0 });
+            return layout;
         }
     }
 }

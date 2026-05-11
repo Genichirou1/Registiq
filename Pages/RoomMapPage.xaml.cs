@@ -8,6 +8,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -18,38 +19,59 @@ namespace Registiq.Pages
 {
     public partial class RoomMapPage : Page
     {
-        // Room border colors
+        // ─── Constants ────────────────────────────────────────────────────
+        private const double CanvasW = 2400;
+        private const double CanvasH = 1600;
+        private const double ZoomMin = 0.25;
+        private const double ZoomMax = 3.0;
+        private const double ZoomStep = 0.20;
+        private const double ZoomWheelFactor = 0.10;
+
+        // Room visual colors
         private static readonly Color RoomFill = Color.FromArgb(70, 74, 144, 217);
-        private static readonly Color RoomFillSelected = Color.FromArgb(120, 74, 144, 217);
+        private static readonly Color RoomFillSelected = Color.FromArgb(130, 74, 144, 217);
         private static readonly Color RoomStroke = Color.FromArgb(200, 74, 144, 217);
         private static readonly Color RoomStrokeSelected = Color.FromArgb(255, 30, 110, 200);
         private static readonly Color RoomFillDrop = Color.FromArgb(140, 40, 200, 100);
 
+        // ─── State ────────────────────────────────────────────────────────
         private RoomLayout _layout = new();
         private List<Equipment> _allEquipment = new();
         private readonly DatabaseService _databaseService;
 
-        // Selection state
+        // Floor state
+        private FloorData _currentFloor;
+
+        // Selection
         private RoomData _selectedRoom;
         private Border _selectedBorder;
 
-        // Drawing state
+        // Drawing
         private bool _isDrawMode;
         private bool _isDrawing;
         private Point _drawStart;
         private Rectangle _previewRect;
 
-        // Room dragging state
+        // Room dragging
         private bool _isDraggingRoom;
         private Point _dragOffset;
         private Border _draggingBorder;
 
-        // Equipment drag-drop state
+        // Equipment drag-drop
         private Equipment _draggingEquipment;
         private RoomData _sourceRoom;
         private Border _dropTargetBorder;
 
-        // Room ID → Border map
+        // Pan (middle-mouse)
+        private bool _isPanning;
+        private Point _panStart;
+        private double _panScrollX;
+        private double _panScrollY;
+
+        // Zoom
+        private double _zoomScale = 1.0;
+
+        // Room ID → Border
         private readonly Dictionary<string, Border> _roomVisuals = new();
 
         private string GetString(string key) => LocalizationManager.Instance.GetString(key);
@@ -65,10 +87,183 @@ namespace Registiq.Pages
         {
             _layout = await RoomMapService.LoadAsync();
             _allEquipment = await _databaseService.GetAllEquipmentAsync();
+            _currentFloor = _layout.Floors.OrderBy(f => f.Order).FirstOrDefault();
+            RebuildFloorTabs();
             RedrawAll();
         }
 
-        // ─── Drawing Mode ────────────────────────────────────────────────
+        // ═══════════════════════════════════════════════════════════════
+        //  FLOOR MANAGEMENT
+        // ═══════════════════════════════════════════════════════════════
+
+        private void RebuildFloorTabs()
+        {
+            FloorTabsPanel.Children.Clear();
+            foreach (var floor in _layout.Floors.OrderBy(f => f.Order))
+            {
+                var rb = new RadioButton
+                {
+                    Style = (Style)FindResource("FloorTabStyle"),
+                    Content = floor.Name,
+                    Tag = floor.Id,
+                    IsChecked = floor.Id == _currentFloor?.Id
+                };
+                rb.Checked += FloorTab_Checked;
+                rb.MouseDoubleClick += FloorTab_DoubleClick;
+                FloorTabsPanel.Children.Add(rb);
+            }
+
+            DeleteFloorButton.IsEnabled = _layout.Floors.Count > 1;
+        }
+
+        private void FloorTab_Checked(object sender, RoutedEventArgs e)
+        {
+            var rb = (RadioButton)sender;
+            var floorId = (string)rb.Tag;
+            var floor = _layout.Floors.FirstOrDefault(f => f.Id == floorId);
+            if (floor != null && floor.Id != _currentFloor?.Id)
+                SwitchToFloor(floor);
+        }
+
+        private async void FloorTab_DoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            var rb = (RadioButton)sender;
+            var floorId = (string)rb.Tag;
+            var floor = _layout.Floors.FirstOrDefault(f => f.Id == floorId);
+            if (floor == null) return;
+
+            var newName = await PromptTextAsync(GetString("RenameFloor"), floor.Name);
+            if (newName == null) return;
+
+            floor.Name = newName;
+            RebuildFloorTabs();
+        }
+
+        private void SwitchToFloor(FloorData floor)
+        {
+            _currentFloor = floor;
+            SelectRoom(null, null);
+            RedrawAll();
+        }
+
+        private async void AddFloor_Click(object sender, RoutedEventArgs e)
+        {
+            int num = _layout.Floors.Count + 1;
+            string defaultName = GetString("Floor") + " " + num;
+            var name = await PromptTextAsync(GetString("AddFloor"), defaultName);
+            if (name == null) return;
+
+            var floor = new FloorData
+            {
+                Name = name,
+                Order = _layout.Floors.Count
+            };
+            _layout.Floors.Add(floor);
+            _currentFloor = floor;
+            RebuildFloorTabs();
+            RedrawAll();
+        }
+
+        private async void RenameFloor_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentFloor == null) return;
+            var newName = await PromptTextAsync(GetString("RenameFloor"), _currentFloor.Name);
+            if (newName == null) return;
+
+            _currentFloor.Name = newName;
+            RebuildFloorTabs();
+        }
+
+        private async void DeleteFloor_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentFloor == null || _layout.Floors.Count <= 1) return;
+
+            var result = MessageBox.Show(
+                string.Format(GetString("ConfirmDeleteFloor"), _currentFloor.Name),
+                GetString("Confirm"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (result != MessageBoxResult.Yes) return;
+
+            _layout.Floors.Remove(_currentFloor);
+
+            // Re-order remaining floors
+            for (int i = 0; i < _layout.Floors.Count; i++)
+                _layout.Floors[i].Order = i;
+
+            _currentFloor = _layout.Floors.OrderBy(f => f.Order).First();
+            RebuildFloorTabs();
+            RedrawAll();
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        //  ZOOM
+        // ═══════════════════════════════════════════════════════════════
+
+        private void ZoomIn_Click(object sender, RoutedEventArgs e)
+            => ApplyZoom(_zoomScale + ZoomStep, null);
+
+        private void ZoomOut_Click(object sender, RoutedEventArgs e)
+            => ApplyZoom(_zoomScale - ZoomStep, null);
+
+        private void ZoomReset_Click(object sender, RoutedEventArgs e)
+            => ApplyZoom(1.0, null);
+
+        private void Canvas_MouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (Keyboard.Modifiers != ModifierKeys.Control)
+                return;
+
+            e.Handled = true;
+            var factor = e.Delta > 0 ? ZoomWheelFactor : -ZoomWheelFactor;
+            var cursorPos = e.GetPosition(MapCanvas);
+            ApplyZoom(_zoomScale + factor, cursorPos);
+        }
+
+        private void ApplyZoom(double newScale, Point? cursorInCanvas)
+        {
+            double oldScale = _zoomScale;
+            newScale = Math.Max(ZoomMin, Math.Min(ZoomMax, newScale));
+
+            if (Math.Abs(newScale - oldScale) < 0.001) return;
+
+            _zoomScale = newScale;
+            CanvasScale.ScaleX = _zoomScale;
+            CanvasScale.ScaleY = _zoomScale;
+
+            ZoomLabel.Text = $"{(int)Math.Round(_zoomScale * 100)}%";
+
+            // Cursor-centered scroll adjustment
+            if (cursorInCanvas.HasValue)
+            {
+                var p = cursorInCanvas.Value;
+                double scrollX = MapScrollViewer.HorizontalOffset + p.X * (newScale - oldScale);
+                double scrollY = MapScrollViewer.VerticalOffset + p.Y * (newScale - oldScale);
+                MapScrollViewer.ScrollToHorizontalOffset(scrollX);
+                MapScrollViewer.ScrollToVerticalOffset(scrollY);
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        //  PAN (middle mouse button)
+        // ═══════════════════════════════════════════════════════════════
+
+        private void Canvas_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton != MouseButton.Middle) return;
+            _isPanning = true;
+            _panStart = e.GetPosition(MapScrollViewer);
+            _panScrollX = MapScrollViewer.HorizontalOffset;
+            _panScrollY = MapScrollViewer.VerticalOffset;
+            MapCanvas.CaptureMouse();
+            MapCanvas.Cursor = Cursors.SizeAll;
+            e.Handled = true;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        //  DRAWING MODE
+        // ═══════════════════════════════════════════════════════════════
 
         private void DrawModeToggle_Checked(object sender, RoutedEventArgs e)
         {
@@ -83,12 +278,13 @@ namespace Registiq.Pages
             CancelDrawing();
         }
 
-        // ─── Canvas Mouse Events ─────────────────────────────────────────
+        // ═══════════════════════════════════════════════════════════════
+        //  CANVAS MOUSE EVENTS
+        // ═══════════════════════════════════════════════════════════════
 
         private void Canvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.OriginalSource != MapCanvas)
-                return;
+            if (e.OriginalSource != MapCanvas) return;
 
             if (!_isDrawMode)
             {
@@ -112,33 +308,43 @@ namespace Registiq.Pages
             MapCanvas.Children.Add(_previewRect);
             MapCanvas.CaptureMouse();
         }
+
         private void Canvas_MouseMove(object sender, MouseEventArgs e)
         {
+            // Pan with middle mouse
+            if (_isPanning)
+            {
+                if (e.MiddleButton != MouseButtonState.Pressed)
+                {
+                    EndPan();
+                    return;
+                }
+                var pos = e.GetPosition(MapScrollViewer);
+                MapScrollViewer.ScrollToHorizontalOffset(_panScrollX - (pos.X - _panStart.X));
+                MapScrollViewer.ScrollToVerticalOffset(_panScrollY - (pos.Y - _panStart.Y));
+                return;
+            }
+
             if (_isDrawing && _previewRect != null)
             {
                 var pos = e.GetPosition(MapCanvas);
-                var x = Math.Min(pos.X, _drawStart.X);
-                var y = Math.Min(pos.Y, _drawStart.Y);
-                var w = Math.Abs(pos.X - _drawStart.X);
-                var h = Math.Abs(pos.Y - _drawStart.Y);
-                Canvas.SetLeft(_previewRect, x);
-                Canvas.SetTop(_previewRect, y);
-                _previewRect.Width = w;
-                _previewRect.Height = h;
+                Canvas.SetLeft(_previewRect, Math.Min(pos.X, _drawStart.X));
+                Canvas.SetTop(_previewRect, Math.Min(pos.Y, _drawStart.Y));
+                _previewRect.Width = Math.Abs(pos.X - _drawStart.X);
+                _previewRect.Height = Math.Abs(pos.Y - _drawStart.Y);
                 return;
             }
 
             if (_isDraggingRoom && _draggingBorder != null)
             {
                 var pos = e.GetPosition(MapCanvas);
-                var newX = pos.X - _dragOffset.X;
-                var newY = pos.Y - _dragOffset.Y;
-                newX = Math.Max(0, Math.Min(newX, MapCanvas.ActualWidth - _draggingBorder.Width));
-                newY = Math.Max(0, Math.Min(newY, MapCanvas.ActualHeight - _draggingBorder.Height));
+                var newX = Math.Max(0, Math.Min(pos.X - _dragOffset.X, CanvasW - _draggingBorder.Width));
+                var newY = Math.Max(0, Math.Min(pos.Y - _dragOffset.Y, CanvasH - _draggingBorder.Height));
                 Canvas.SetLeft(_draggingBorder, newX);
                 Canvas.SetTop(_draggingBorder, newY);
             }
         }
+
         private void Canvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             MapCanvas.ReleaseMouseCapture();
@@ -155,8 +361,8 @@ namespace Registiq.Pages
                 MapCanvas.Children.Remove(_previewRect);
                 _previewRect = null;
 
-                if (w < 30 || h < 30)
-                    return;
+                if (w < 30 || h < 30) return;
+                if (_currentFloor == null) return;
 
                 var room = new RoomData
                 {
@@ -167,20 +373,21 @@ namespace Registiq.Pages
                     Height = h
                 };
 
-                _layout.Rooms.Add(room);
+                _currentFloor.Rooms.Add(room);
                 var border = CreateRoomVisual(room);
                 _roomVisuals[room.Id] = border;
                 MapCanvas.Children.Add(border);
                 SelectRoom(room, border);
 
-                // Focus the name textbox so user can rename immediately
                 RoomNameTextBox.Focus();
                 RoomNameTextBox.SelectAll();
+                return;
             }
-            else if (_isDraggingRoom && _draggingBorder != null)
+
+            if (_isDraggingRoom && _draggingBorder != null)
             {
                 _isDraggingRoom = false;
-                var room = _layout.Rooms.FirstOrDefault(r => r.Id == (string)_draggingBorder.Tag);
+                var room = _currentFloor?.Rooms.FirstOrDefault(r => r.Id == (string)_draggingBorder.Tag);
                 if (room != null)
                 {
                     room.X = Canvas.GetLeft(_draggingBorder);
@@ -189,8 +396,10 @@ namespace Registiq.Pages
                 _draggingBorder = null;
             }
         }
+
         private void Canvas_MouseLeave(object sender, MouseEventArgs e)
         {
+            EndPan();
             if (_isDrawing)
             {
                 MapCanvas.ReleaseMouseCapture();
@@ -199,7 +408,18 @@ namespace Registiq.Pages
                 _previewRect = null;
             }
         }
-        // ─── Room Border Interactions ─────────────────────────────────────
+
+        private void EndPan()
+        {
+            if (!_isPanning) return;
+            _isPanning = false;
+            MapCanvas.ReleaseMouseCapture();
+            MapCanvas.Cursor = _isDrawMode ? Cursors.Cross : Cursors.Arrow;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        //  ROOM BORDER INTERACTIONS
+        // ═══════════════════════════════════════════════════════════════
 
         private Border CreateRoomVisual(RoomData room)
         {
@@ -216,6 +436,25 @@ namespace Registiq.Pages
                 AllowDrop = true
             };
 
+            // Equipment count badge (top-right)
+            var badge = new Border
+            {
+                CornerRadius = new CornerRadius(8),
+                Background = new SolidColorBrush(Color.FromArgb(200, 255, 255, 255)),
+                Padding = new Thickness(5, 1, 5, 1),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(0, 4, 4, 0),
+                Visibility = Visibility.Collapsed
+            };
+            var badgeText = new TextBlock
+            {
+                FontSize = 10,
+                FontWeight = FontWeights.Bold,
+                Foreground = new SolidColorBrush(Color.FromArgb(255, 30, 80, 160))
+            };
+            badge.Child = badgeText;
+
             var nameBlock = new TextBlock
             {
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -225,25 +464,13 @@ namespace Registiq.Pages
                 FontSize = 13,
                 TextWrapping = TextWrapping.Wrap,
                 TextAlignment = TextAlignment.Center,
-                Margin = new Thickness(4)
+                Margin = new Thickness(6)
             };
 
-            var countBlock = new TextBlock
-            {
-                HorizontalAlignment = HorizontalAlignment.Center,
-                Foreground = new SolidColorBrush(Color.FromArgb(200, 255, 255, 255)),
-                FontSize = 11,
-                Margin = new Thickness(0, 2, 0, 0)
-            };
-
-            var stack = new StackPanel
-            {
-                VerticalAlignment = VerticalAlignment.Center,
-                HorizontalAlignment = HorizontalAlignment.Center
-            };
-            stack.Children.Add(nameBlock);
-            stack.Children.Add(countBlock);
-            border.Child = stack;
+            var grid = new Grid();
+            grid.Children.Add(nameBlock);
+            grid.Children.Add(badge);
+            border.Child = grid;
 
             Canvas.SetLeft(border, room.X);
             Canvas.SetTop(border, room.Y);
@@ -251,38 +478,82 @@ namespace Registiq.Pages
             border.MouseLeftButtonDown += RoomBorder_MouseLeftButtonDown;
             border.MouseMove += RoomBorder_MouseMove;
             border.MouseLeftButtonUp += RoomBorder_MouseLeftButtonUp;
+            border.MouseDown += Canvas_MouseDown;
             border.Drop += RoomBorder_Drop;
             border.DragEnter += RoomBorder_DragEnter;
             border.DragLeave += RoomBorder_DragLeave;
 
+            // Tooltip with equipment names
+            border.ToolTipOpening += RoomBorder_ToolTipOpening;
+            border.ToolTip = new ToolTip();
+
             UpdateRoomVisual(border, room);
             return border;
         }
+
+        private void RoomBorder_ToolTipOpening(object sender, ToolTipEventArgs e)
+        {
+            var border = (Border)sender;
+            var room = _currentFloor?.Rooms.FirstOrDefault(r => r.Id == (string)border.Tag);
+            if (room == null) return;
+
+            var tt = (ToolTip)border.ToolTip;
+            if (room.EquipmentIds.Count == 0)
+            {
+                tt.Content = GetString("NoEquipmentInRoom");
+                return;
+            }
+
+            var panel = new StackPanel { Margin = new Thickness(4) };
+            panel.Children.Add(new TextBlock
+            {
+                Text = room.Name,
+                FontWeight = FontWeights.SemiBold,
+                Margin = new Thickness(0, 0, 0, 4)
+            });
+            foreach (var id in room.EquipmentIds)
+            {
+                var eq = _allEquipment.FirstOrDefault(x => x.ItemId == id);
+                if (eq == null) continue;
+                panel.Children.Add(new TextBlock
+                {
+                    Text = $"• {eq.Title} ({eq.InventoryNumber ?? "—"})",
+                    FontSize = 11
+                });
+            }
+            tt.Content = panel;
+        }
+
         private void UpdateRoomVisual(Border border, RoomData room)
         {
-            if (border.Child is not StackPanel stack) return;
-            var nameBlock = stack.Children[0] as TextBlock;
-            var countBlock = stack.Children[1] as TextBlock;
+            if (border.Child is not Grid grid) return;
+            var nameBlock = grid.Children.OfType<TextBlock>().FirstOrDefault();
+            var badge = grid.Children.OfType<Border>().FirstOrDefault();
+            var badgeText = badge?.Child as TextBlock;
 
-            nameBlock.Text = room.Name;
+            if (nameBlock != null) nameBlock.Text = room.Name;
+
             int count = room.EquipmentIds.Count;
-            countBlock.Text = count > 0 ? string.Format(GetString("EquipmentCount"), count) : string.Empty;
+            if (badge != null)
+            {
+                badge.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                if (badgeText != null) badgeText.Text = count.ToString();
+            }
 
-            // Intensity by count
             byte alpha = (byte)Math.Min(50 + count * 15, 160);
             bool isSelected = _selectedRoom?.Id == room.Id;
 
             border.Background = new SolidColorBrush(isSelected
                 ? RoomFillSelected
                 : Color.FromArgb(alpha, 74, 144, 217));
-
             border.BorderBrush = new SolidColorBrush(isSelected ? RoomStrokeSelected : RoomStroke);
             border.BorderThickness = new Thickness(isSelected ? 3 : 2);
         }
+
         private void RoomBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             var border = (Border)sender;
-            var room = _layout.Rooms.FirstOrDefault(r => r.Id == (string)border.Tag);
+            var room = _currentFloor?.Rooms.FirstOrDefault(r => r.Id == (string)border.Tag);
             if (room == null) return;
 
             SelectRoom(room, border);
@@ -298,20 +569,19 @@ namespace Registiq.Pages
         {
             if (!_isDraggingRoom || _draggingBorder == null) return;
             var pos = e.GetPosition(MapCanvas);
-            var newX = pos.X - _dragOffset.X;
-            var newY = pos.Y - _dragOffset.Y;
-            newX = Math.Max(0, Math.Min(newX, MapCanvas.ActualWidth - _draggingBorder.Width));
-            newY = Math.Max(0, Math.Min(newY, MapCanvas.ActualHeight - _draggingBorder.Height));
+            var newX = Math.Max(0, Math.Min(pos.X - _dragOffset.X, CanvasW - _draggingBorder.Width));
+            var newY = Math.Max(0, Math.Min(pos.Y - _dragOffset.Y, CanvasH - _draggingBorder.Height));
             Canvas.SetLeft(_draggingBorder, newX);
             Canvas.SetTop(_draggingBorder, newY);
         }
+
         private void RoomBorder_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             if (!_isDraggingRoom || _draggingBorder == null) return;
             _draggingBorder.ReleaseMouseCapture();
             _isDraggingRoom = false;
 
-            var room = _layout.Rooms.FirstOrDefault(r => r.Id == (string)_draggingBorder.Tag);
+            var room = _currentFloor?.Rooms.FirstOrDefault(r => r.Id == (string)_draggingBorder.Tag);
             if (room != null)
             {
                 room.X = Canvas.GetLeft(_draggingBorder);
@@ -320,15 +590,15 @@ namespace Registiq.Pages
             _draggingBorder = null;
             e.Handled = true;
         }
-        // ─── Selection ───────────────────────────────────────────────────
+
+        // ═══════════════════════════════════════════════════════════════
+        //  SELECTION
+        // ═══════════════════════════════════════════════════════════════
 
         private void SelectRoom(RoomData room, Border border)
         {
-            // Deselect previous
             if (_selectedBorder != null && _selectedRoom != null)
-            {
                 UpdateRoomVisual(_selectedBorder, _selectedRoom);
-            }
 
             _selectedRoom = room;
             _selectedBorder = border;
@@ -336,28 +606,29 @@ namespace Registiq.Pages
             if (room == null)
             {
                 RoomInfoHeader.Text = GetString("NoRoomSelected");
-                RoomDetailsPanel.Visibility = Visibility.Collapsed;
+                RoomDetailsPanelScroll.Visibility = Visibility.Collapsed;
                 NoRoomHintBlock.Visibility = Visibility.Visible;
                 DeleteRoomButton.IsEnabled = false;
+                HideEquipmentDetails();
                 return;
             }
 
-            // Highlight selected
             UpdateRoomVisual(border, room);
 
             RoomInfoHeader.Text = room.Name;
             DeleteRoomButton.IsEnabled = true;
-            RoomDetailsPanel.Visibility = Visibility.Visible;
+            RoomDetailsPanelScroll.Visibility = Visibility.Visible;
             NoRoomHintBlock.Visibility = Visibility.Collapsed;
 
-            // Suppress TextChanged during programmatic set
             RoomNameTextBox.TextChanged -= RoomNameTextBox_TextChanged;
             RoomNameTextBox.Text = room.Name;
             RoomNameTextBox.TextChanged += RoomNameTextBox_TextChanged;
 
             RefreshRoomEquipmentList();
             RefreshAvailableComboBox();
+            HideEquipmentDetails();
         }
+
         private void RefreshRoomEquipmentList()
         {
             if (_selectedRoom == null)
@@ -383,16 +654,44 @@ namespace Registiq.Pages
             }
 
             var assigned = _selectedRoom.EquipmentIds.ToHashSet();
-            var available = _allEquipment
+            AvailableEquipmentComboBox.ItemsSource = _allEquipment
                 .Where(e => !assigned.Contains(e.ItemId))
                 .OrderBy(e => e.Title)
                 .ToList();
-
-            AvailableEquipmentComboBox.ItemsSource = available;
             AvailableEquipmentComboBox.SelectedIndex = -1;
         }
 
-        // ─── Room Name Editing ────────────────────────────────────────────
+        // ═══════════════════════════════════════════════════════════════
+        //  EQUIPMENT DETAILS PANEL
+        // ═══════════════════════════════════════════════════════════════
+
+        private void RoomEquipmentListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var eq = RoomEquipmentListBox.SelectedItem as Equipment;
+            if (eq == null) { HideEquipmentDetails(); return; }
+            ShowEquipmentDetails(eq);
+        }
+
+        private void ShowEquipmentDetails(Equipment eq)
+        {
+            DetailTitle.Text = eq.Title ?? "—";
+            DetailInventory.Text = eq.InventoryNumber ?? "—";
+            DetailCategory.Text = eq.Category?.Name ?? "—";
+            DetailPrice.Text = eq.Price.HasValue ? $"{eq.Price:N2} ₽" : "—";
+            DetailAmount.Text = eq.Amount?.ToString() ?? "—";
+            DetailDepartment.Text = string.IsNullOrWhiteSpace(eq.CurrentDepartment) ? "—" : eq.CurrentDepartment;
+            DetailResponsible.Text = string.IsNullOrWhiteSpace(eq.CurrentResponsiblePerson) ? "—" : eq.CurrentResponsiblePerson;
+            EquipmentDetailsSection.Visibility = Visibility.Visible;
+        }
+
+        private void HideEquipmentDetails()
+        {
+            EquipmentDetailsSection.Visibility = Visibility.Collapsed;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        //  ROOM NAME EDITING
+        // ═══════════════════════════════════════════════════════════════
 
         private void RoomNameTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
@@ -403,7 +702,9 @@ namespace Registiq.Pages
                 UpdateRoomVisual(_selectedBorder, _selectedRoom);
         }
 
-        // ─── Equipment Add / Remove ───────────────────────────────────────
+        // ═══════════════════════════════════════════════════════════════
+        //  EQUIPMENT ADD / REMOVE
+        // ═══════════════════════════════════════════════════════════════
 
         private void AddEquipment_Click(object sender, RoutedEventArgs e)
         {
@@ -438,12 +739,16 @@ namespace Registiq.Pages
             }
 
             _selectedRoom.EquipmentIds.Remove(equipment.ItemId);
+            HideEquipmentDetails();
             RefreshRoomEquipmentList();
             RefreshAvailableComboBox();
             UpdateRoomVisual(_selectedBorder, _selectedRoom);
             SnackbarService.ShowSuccess(GetString("EquipmentRemovedFromRoom"), GetString("Success"));
         }
-        // ─── Equipment Drag-Drop Between Rooms ───────────────────────────
+
+        // ═══════════════════════════════════════════════════════════════
+        //  EQUIPMENT DRAG-DROP BETWEEN ROOMS
+        // ═══════════════════════════════════════════════════════════════
 
         private void EquipmentList_PreviewMouseMove(object sender, MouseEventArgs e)
         {
@@ -453,9 +758,7 @@ namespace Registiq.Pages
 
             _draggingEquipment = equipment;
             _sourceRoom = _selectedRoom;
-
             DragDrop.DoDragDrop(RoomEquipmentListBox, equipment.ItemId, DragDropEffects.Move);
-
             _draggingEquipment = null;
             _sourceRoom = null;
         }
@@ -469,13 +772,10 @@ namespace Registiq.Pages
         private void Canvas_Drop(object sender, DragEventArgs e)
         {
             if (!e.Data.GetDataPresent(typeof(int))) return;
-
             var pos = e.GetPosition(MapCanvas);
             var targetRoom = FindRoomAtPoint(pos);
-
             if (targetRoom == null || _sourceRoom == null || targetRoom.Id == _sourceRoom.Id) return;
-
-            MoveEquipmentBetweenRooms(_draggingEquipment?.ItemId ?? (int)e.Data.GetData(typeof(int)), _sourceRoom, targetRoom);
+            MoveEquipmentBetweenRooms((int)e.Data.GetData(typeof(int)), _sourceRoom, targetRoom);
         }
 
         private void RoomBorder_DragEnter(object sender, DragEventArgs e)
@@ -490,26 +790,23 @@ namespace Registiq.Pages
             e.Effects = DragDropEffects.Move;
             e.Handled = true;
         }
+
         private void RoomBorder_DragLeave(object sender, DragEventArgs e)
         {
             var border = (Border)sender;
             _dropTargetBorder = null;
-            var room = _layout.Rooms.FirstOrDefault(r => r.Id == (string)border.Tag);
-            if (room != null)
-                UpdateRoomVisual(border, room);
+            var room = _currentFloor?.Rooms.FirstOrDefault(r => r.Id == (string)border.Tag);
+            if (room != null) UpdateRoomVisual(border, room);
         }
 
         private void RoomBorder_Drop(object sender, DragEventArgs e)
         {
             if (!e.Data.GetDataPresent(typeof(int))) return;
-
             var border = (Border)sender;
-            var targetRoom = _layout.Rooms.FirstOrDefault(r => r.Id == (string)border.Tag);
+            var targetRoom = _currentFloor?.Rooms.FirstOrDefault(r => r.Id == (string)border.Tag);
             if (targetRoom == null || _sourceRoom == null || targetRoom.Id == _sourceRoom.Id) return;
 
-            int itemId = (int)e.Data.GetData(typeof(int));
-            MoveEquipmentBetweenRooms(itemId, _sourceRoom, targetRoom);
-
+            MoveEquipmentBetweenRooms((int)e.Data.GetData(typeof(int)), _sourceRoom, targetRoom);
             _dropTargetBorder = null;
             UpdateRoomVisual(border, targetRoom);
             e.Handled = true;
@@ -521,28 +818,27 @@ namespace Registiq.Pages
             if (!target.EquipmentIds.Contains(itemId))
                 target.EquipmentIds.Add(itemId);
 
-            // Update visuals for both rooms
             if (_roomVisuals.TryGetValue(source.Id, out var srcBorder))
                 UpdateRoomVisual(srcBorder, source);
             if (_roomVisuals.TryGetValue(target.Id, out var dstBorder))
                 UpdateRoomVisual(dstBorder, target);
 
-            // Refresh panel if we moved out of the selected room
             if (_selectedRoom?.Id == source.Id)
             {
                 RefreshRoomEquipmentList();
                 RefreshAvailableComboBox();
+                HideEquipmentDetails();
             }
 
-            var targetName = target.Name;
             SnackbarService.ShowSuccess(
-                string.Format("{0} → {1}", GetString("EquipmentMovedToRoom"), targetName),
+                $"{GetString("EquipmentMovedToRoom")} → {target.Name}",
                 GetString("Success"));
         }
 
         private RoomData FindRoomAtPoint(Point p)
         {
-            foreach (var room in _layout.Rooms)
+            if (_currentFloor == null) return null;
+            foreach (var room in _currentFloor.Rooms)
             {
                 if (p.X >= room.X && p.X <= room.X + room.Width &&
                     p.Y >= room.Y && p.Y <= room.Y + room.Height)
@@ -551,21 +847,21 @@ namespace Registiq.Pages
             return null;
         }
 
-        // ─── Delete / Clear ───────────────────────────────────────────────
+        // ═══════════════════════════════════════════════════════════════
+        //  DELETE / CLEAR
+        // ═══════════════════════════════════════════════════════════════
 
         private void DeleteRoom_Click(object sender, RoutedEventArgs e)
         {
-            if (_selectedRoom == null) return;
+            if (_selectedRoom == null || _currentFloor == null) return;
 
             var result = MessageBox.Show(
-                GetString("ConfirmDeleteRoom"),
-                GetString("Confirm"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
+                GetString("ConfirmDeleteRoom"), GetString("Confirm"),
+                MessageBoxButton.YesNo, MessageBoxImage.Warning);
 
             if (result != MessageBoxResult.Yes) return;
 
-            _layout.Rooms.Remove(_selectedRoom);
+            _currentFloor.Rooms.Remove(_selectedRoom);
             if (_roomVisuals.TryGetValue(_selectedRoom.Id, out var border))
             {
                 MapCanvas.Children.Remove(border);
@@ -578,24 +874,29 @@ namespace Registiq.Pages
 
         private void ClearAll_Click(object sender, RoutedEventArgs e)
         {
-            if (_layout.Rooms.Count == 0) return;
+            if (_currentFloor == null || _currentFloor.Rooms.Count == 0) return;
 
             var result = MessageBox.Show(
-                GetString("ConfirmClearAll"),
-                GetString("Confirm"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
+                GetString("ConfirmClearAll"), GetString("Confirm"),
+                MessageBoxButton.YesNo, MessageBoxImage.Warning);
 
             if (result != MessageBoxResult.Yes) return;
 
-            MapCanvas.Children.Clear();
-            _roomVisuals.Clear();
-            _layout.Rooms.Clear();
+            // Remove only visuals belonging to current floor
+            foreach (var room in _currentFloor.Rooms)
+            {
+                if (_roomVisuals.TryGetValue(room.Id, out var border))
+                    MapCanvas.Children.Remove(border);
+                _roomVisuals.Remove(room.Id);
+            }
+            _currentFloor.Rooms.Clear();
             SelectRoom(null, null);
             SnackbarService.ShowSuccess(GetString("AllRoomsCleared"), GetString("Success"));
         }
 
-        // ─── Save ─────────────────────────────────────────────────────────
+        // ═══════════════════════════════════════════════════════════════
+        //  SAVE
+        // ═══════════════════════════════════════════════════════════════
 
         private async void SaveMap_Click(object sender, RoutedEventArgs e)
         {
@@ -606,11 +907,14 @@ namespace Registiq.Pages
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(GetString("AddError"), ex.Message), GetString("Error"),
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(string.Format(GetString("AddError"), ex.Message),
+                    GetString("Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-        // ─── Redraw All Rooms ─────────────────────────────────────────────
+
+        // ═══════════════════════════════════════════════════════════════
+        //  REDRAW
+        // ═══════════════════════════════════════════════════════════════
 
         private void RedrawAll()
         {
@@ -619,7 +923,9 @@ namespace Registiq.Pages
             _selectedRoom = null;
             _selectedBorder = null;
 
-            foreach (var room in _layout.Rooms)
+            if (_currentFloor == null) { SelectRoom(null, null); return; }
+
+            foreach (var room in _currentFloor.Rooms)
             {
                 var border = CreateRoomVisual(room);
                 _roomVisuals[room.Id] = border;
@@ -638,6 +944,41 @@ namespace Registiq.Pages
             }
             _isDrawing = false;
             MapCanvas.ReleaseMouseCapture();
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        //  HELPERS
+        // ═══════════════════════════════════════════════════════════════
+
+        private async Task<string?> PromptTextAsync(string title, string defaultValue)
+        {
+            var tb = new TextBox
+            {
+                Text = defaultValue,
+                MinWidth = 220,
+                Margin = new Thickness(0, 8, 0, 0)
+            };
+            tb.SelectAll();
+
+            var dialog = new ContentDialog
+            {
+                Title = title,
+                Content = tb,
+                PrimaryButtonText = "OK",
+                CloseButtonText = GetString("Cancel"),
+                DefaultButton = ContentDialogButton.Primary
+            };
+
+            dialog.PrimaryButtonClick += (d, args) =>
+            {
+                if (string.IsNullOrWhiteSpace(tb.Text))
+                    args.Cancel = true;
+            };
+
+            tb.Loaded += (_, __) => tb.Focus();
+
+            var result = await dialog.ShowAsync();
+            return result == ContentDialogResult.Primary ? tb.Text.Trim() : null;
         }
     }
 }

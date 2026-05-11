@@ -7,8 +7,53 @@
          xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
          xmlns:ikw="http://schemas.inkore.net/lib/ui/wpf"
          mc:Ignorable="d"
-         d:DesignHeight="700" d:DesignWidth="1200"
+         d:DesignHeight="700" d:DesignWidth="1300"
          Title="RoomMapPage">
+    <ui:Page.Resources>
+        <!-- Floor tab RadioButton style -->
+        <Style x:Key="FloorTabStyle" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="FloorTabs" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="14,5" />
+            <Setter Property="Margin" Value="0,0,3,0" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="1,1,1,0"
+                                CornerRadius="6,6,0,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush"
+                                        Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Compact icon button -->
+        <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+        </Style>
+    </ui:Page.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -58,25 +103,149 @@
         <Grid Grid.Row="1" Margin="36,0,36,40">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
-                <ColumnDefinition Width="24" />
-                <ColumnDefinition Width="300" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="310" />
             </Grid.ColumnDefinitions>
-            <!-- Map Canvas Area -->
+            <!-- ══════════════════════ Map Area ══════════════════════ -->
             <Border Grid.Column="0"
                     Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                     CornerRadius="12"
                     ClipToBounds="True">
-                <Canvas x:Name="MapCanvas"
-                        Background="Transparent"
-                        AllowDrop="True"
-                        MouseLeftButtonDown="Canvas_MouseLeftButtonDown"
-                        MouseMove="Canvas_MouseMove"
-                        MouseLeftButtonUp="Canvas_MouseLeftButtonUp"
-                        MouseLeave="Canvas_MouseLeave"
-                        Drop="Canvas_Drop"
-                        DragOver="Canvas_DragOver" />
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <!-- ── Top bar: floor tabs + controls ── -->
+                    <Grid Grid.Row="0" Margin="10,8,10,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <!-- Floor tabs scrollable strip -->
+                        <ScrollViewer Grid.Column="0"
+                                      HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      Margin="0,0,6,0"
+                                      VerticalAlignment="Bottom">
+                            <StackPanel x:Name="FloorTabsPanel"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Bottom" />
+                        </ScrollViewer>
+                        <!-- Floor management + zoom controls -->
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,0,2">
+                            <!-- Add floor -->
+                            <Button Style="{StaticResource IconButtonStyle}"
+                                    Click="AddFloor_Click"
+                                    ToolTip="{StaticResource AddFloor}"
+                                    Margin="0,0,2,0">
+                                <ui:FontIcon Glyph="&#xE710;" FontSize="11" />
+                            </Button>
+                            <!-- Rename floor -->
+                            <Button Style="{StaticResource IconButtonStyle}"
+                                    Click="RenameFloor_Click"
+                                    ToolTip="{StaticResource RenameFloor}"
+                                    Margin="0,0,2,0">
+                                <ui:FontIcon Glyph="&#xE70F;" FontSize="11" />
+                            </Button>
+                            <!-- Delete floor -->
+                            <Button x:Name="DeleteFloorButton"
+                                    Style="{StaticResource IconButtonStyle}"
+                                    Click="DeleteFloor_Click"
+                                    ToolTip="{StaticResource DeleteFloor}"
+                                    Margin="0,0,8,0">
+                                <ui:FontIcon Glyph="&#xE74D;" FontSize="11" />
+                            </Button>
+                            <!-- Separator -->
+                            <Rectangle Width="1" Height="16"
+                                       Fill="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                       Margin="0,0,8,0" />
+                            <!-- Zoom out -->
+                            <Button Style="{StaticResource IconButtonStyle}"
+                                    Click="ZoomOut_Click"
+                                    ToolTip="{StaticResource ZoomOut}"
+                                    Margin="0,0,2,0">
+                                <TextBlock Text="−" FontSize="16" FontWeight="Bold"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center"
+                                           Margin="0,-2,0,0" />
+                            </Button>
+                            <!-- Zoom label -->
+                            <TextBlock x:Name="ZoomLabel"
+                                       Text="100%"
+                                       Width="42"
+                                       TextAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <!-- Zoom in -->
+                            <Button Style="{StaticResource IconButtonStyle}"
+                                    Click="ZoomIn_Click"
+                                    ToolTip="{StaticResource ZoomIn}"
+                                    Margin="2,0,2,0">
+                                <TextBlock Text="+" FontSize="16" FontWeight="Bold"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center"
+                                           Margin="0,-2,0,0" />
+                            </Button>
+                            <!-- Reset zoom -->
+                            <Button Style="{StaticResource IconButtonStyle}"
+                                    Click="ZoomReset_Click"
+                                    ToolTip="{StaticResource ZoomReset}">
+                                <ui:FontIcon Glyph="&#xE72C;" FontSize="11" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <!-- Divider -->
+                    <Rectangle Grid.Row="0"
+                               Height="1"
+                               VerticalAlignment="Bottom"
+                               Fill="{DynamicResource ControlStrokeColorDefaultBrush}"
+                               Margin="0,0,0,-1" />
+                    <!-- ── Canvas with ScrollViewer ── -->
+                    <ScrollViewer Grid.Row="1"
+                                  x:Name="MapScrollViewer"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Auto"
+                                  ClipToBounds="True"
+                                  Background="Transparent"
+                                  PanningMode="Both">
+                        <Grid x:Name="MapScaleContainer">
+                            <Grid.LayoutTransform>
+                                <ScaleTransform x:Name="CanvasScale" ScaleX="1" ScaleY="1" />
+                            </Grid.LayoutTransform>
+                            <Canvas x:Name="MapCanvas"
+                                    Width="2400" Height="1600"
+                                    AllowDrop="True"
+                                    MouseLeftButtonDown="Canvas_MouseLeftButtonDown"
+                                    MouseMove="Canvas_MouseMove"
+                                    MouseLeftButtonUp="Canvas_MouseLeftButtonUp"
+                                    MouseLeave="Canvas_MouseLeave"
+                                    MouseWheel="Canvas_MouseWheel"
+                                    MouseDown="Canvas_MouseDown"
+                                    Drop="Canvas_Drop"
+                                    DragOver="Canvas_DragOver">
+                                <Canvas.Background>
+                                    <!-- Dot-grid background -->
+                                    <DrawingBrush TileMode="Tile"
+                                                  Viewport="0,0,12,12"
+                                                  ViewportUnits="Absolute">
+                                        <DrawingBrush.Drawing>
+                                            <GeometryDrawing Brush="#12808080">
+                                                <GeometryDrawing.Geometry>
+                                                    <EllipseGeometry Center="12,12" RadiusX="1.2" RadiusY="1.2" />
+                                                </GeometryDrawing.Geometry>
+                                            </GeometryDrawing>
+                                        </DrawingBrush.Drawing>
+                                    </DrawingBrush>
+                                </Canvas.Background>
+                            </Canvas>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
             </Border>
-            <!-- Right Panel -->
+            <!-- ══════════════════════ Right Panel ══════════════════════ -->
             <Border Grid.Column="2"
                     Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                     CornerRadius="12"
@@ -98,74 +267,155 @@
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                TextWrapping="Wrap"
                                FontSize="12" />
-                    <!-- Room details panel (shown when a room is selected) -->
-                    <ikw:SimpleStackPanel x:Name="RoomDetailsPanel"
-                                         DockPanel.Dock="Top"
-                                         Spacing="10"
-                                         Visibility="Collapsed">
-                        <!-- Room name editor -->
-                        <TextBox x:Name="RoomNameTextBox"
-                                 ui:ControlHelper.Header="{StaticResource RoomName}"
-                                 ui:ControlHelper.PlaceholderText="{StaticResource EnterRoomName}"
-                                 TextChanged="RoomNameTextBox_TextChanged" />
-                        <!-- Equipment list label -->
-                        <TextBlock Text="{StaticResource EquipmentInRoom}"
-                                   FontSize="13"
-                                   FontWeight="SemiBold" />
-                        <!-- Equipment list -->
-                        <ListBox x:Name="RoomEquipmentListBox"
-                                 Height="220"
-                                 SelectionMode="Single"
-                                 AllowDrop="True"
-                                 PreviewMouseMove="EquipmentList_PreviewMouseMove">
-                            <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
-                                    <Setter Property="Padding" Value="8,6" />
-                                    <Setter Property="Cursor" Value="Hand" />
-                                </Style>
-                            </ListBox.ItemContainerStyle>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Title}"
-                                                   FontWeight="SemiBold"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding InventoryNumber}"
-                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                   FontSize="11" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                        <!-- Add / Remove buttons -->
-                        <StackPanel Orientation="Horizontal">
-                            <Button x:Name="RemoveEquipmentButton"
-                                    Click="RemoveEquipment_Click"
-                                    Margin="0,0,8,0">
-                                <ui:IconAndText Content="{StaticResource RemoveEquipmentFromRoom}"
-                                               Icon="{x:Static ui:SegoeFluentIcons.Remove}" />
+                    <!-- Room details panel -->
+                    <ScrollViewer x:Name="RoomDetailsPanelScroll"
+                                  DockPanel.Dock="Top"
+                                  VerticalScrollBarVisibility="Auto"
+                                  Visibility="Collapsed">
+                        <ikw:SimpleStackPanel x:Name="RoomDetailsPanel"
+                                             Spacing="10">
+                            <!-- Room name -->
+                            <TextBox x:Name="RoomNameTextBox"
+                                     ui:ControlHelper.Header="{StaticResource RoomName}"
+                                     ui:ControlHelper.PlaceholderText="{StaticResource EnterRoomName}"
+                                     TextChanged="RoomNameTextBox_TextChanged" />
+                            <!-- ── Equipment in room ── -->
+                            <TextBlock Text="{StaticResource EquipmentInRoom}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold" />
+                            <ListBox x:Name="RoomEquipmentListBox"
+                                     Height="180"
+                                     SelectionMode="Single"
+                                     AllowDrop="True"
+                                     SelectionChanged="RoomEquipmentListBox_SelectionChanged"
+                                     PreviewMouseMove="EquipmentList_PreviewMouseMove">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                        <Setter Property="Padding" Value="8,5" />
+                                        <Setter Property="Cursor" Value="Hand" />
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <!-- Status dot -->
+                                            <Ellipse Grid.Column="0"
+                                                     Width="7" Height="7"
+                                                     VerticalAlignment="Center"
+                                                     Fill="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                                     Margin="0,0,4,0" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding InventoryNumber}"
+                                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                           FontSize="11" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <!-- Add / Remove buttons -->
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="RemoveEquipmentButton"
+                                        Click="RemoveEquipment_Click"
+                                        Margin="0,0,8,0">
+                                    <ui:IconAndText Content="{StaticResource RemoveEquipmentFromRoom}"
+                                                   Icon="{x:Static ui:SegoeFluentIcons.Remove}" />
+                                </Button>
+                            </StackPanel>
+                            <!-- ── Equipment details (shown on selection) ── -->
+                            <Border x:Name="EquipmentDetailsSection"
+                                    Visibility="Collapsed"
+                                    Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                    CornerRadius="8"
+                                    Padding="12,10">
+                                <ikw:SimpleStackPanel Spacing="5">
+                                    <TextBlock Text="{StaticResource EquipmentDetails}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="DetailTitle"
+                                               FontWeight="SemiBold"
+                                               FontSize="13"
+                                               TextWrapping="Wrap" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                                   Text="{StaticResource DetailLabelInventory}"
+                                                   FontSize="10"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock x:Name="DetailInventory"
+                                                   Grid.Row="1" Grid.Column="0"
+                                                   FontSize="12" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Row="0" Grid.Column="1"
+                                                   Text="{StaticResource DetailLabelCategory}"
+                                                   FontSize="10"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock x:Name="DetailCategory"
+                                                   Grid.Row="1" Grid.Column="1"
+                                                   FontSize="12" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Row="2" Grid.Column="0"
+                                                   Text="{StaticResource DetailLabelPrice}"
+                                                   FontSize="10" Margin="0,6,0,0"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock x:Name="DetailPrice"
+                                                   Grid.Row="3" Grid.Column="0"
+                                                   FontSize="12" />
+                                        <TextBlock Grid.Row="2" Grid.Column="1"
+                                                   Text="{StaticResource DetailLabelAmount}"
+                                                   FontSize="10" Margin="0,6,0,0"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock x:Name="DetailAmount"
+                                                   Grid.Row="3" Grid.Column="1"
+                                                   FontSize="12" />
+                                    </Grid>
+                                    <TextBlock Text="{StaticResource DetailLabelDepartment}"
+                                               FontSize="10" Margin="0,4,0,0"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="DetailDepartment"
+                                               FontSize="12" TextWrapping="Wrap" />
+                                    <TextBlock Text="{StaticResource DetailLabelResponsible}"
+                                               FontSize="10" Margin="0,2,0,0"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="DetailResponsible"
+                                               FontSize="12" TextWrapping="Wrap" />
+                                </ikw:SimpleStackPanel>
+                            </Border>
+                            <Separator />
+                            <!-- Add equipment picker -->
+                            <TextBlock Text="{StaticResource SelectEquipmentToAdd}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <ComboBox x:Name="AvailableEquipmentComboBox"
+                                      DisplayMemberPath="Title"
+                                      SelectedValuePath="ItemId" />
+                            <Button x:Name="AddEquipmentButton"
+                                    Click="AddEquipment_Click"
+                                    Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}">
+                                <ui:IconAndText Content="{StaticResource AddEquipmentToRoom}"
+                                               Icon="{x:Static ui:SegoeFluentIcons.Add}" />
                             </Button>
-                        </StackPanel>
-                        <Separator />
-                        <!-- Equipment picker to add -->
-                        <TextBlock Text="{StaticResource SelectEquipmentToAdd}"
-                                   FontSize="12"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <ComboBox x:Name="AvailableEquipmentComboBox"
-                                  DisplayMemberPath="Title"
-                                  SelectedValuePath="ItemId" />
-                        <Button x:Name="AddEquipmentButton"
-                                Click="AddEquipment_Click"
-                                Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}">
-                            <ui:IconAndText Content="{StaticResource AddEquipmentToRoom}"
-                                           Icon="{x:Static ui:SegoeFluentIcons.Add}" />
-                        </Button>
-                        <!-- Drag hint -->
-                        <TextBlock Text="{StaticResource DragEquipmentHint}"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                   FontSize="11"
-                                   TextWrapping="Wrap" />
-                    </ikw:SimpleStackPanel>
+                            <!-- Drag hint -->
+                            <TextBlock Text="{StaticResource DragEquipmentHint}"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                       FontSize="11"
+                                       TextWrapping="Wrap" />
+                        </ikw:SimpleStackPanel>
+                    </ScrollViewer>
                 </DockPanel>
             </Border>
         </Grid>

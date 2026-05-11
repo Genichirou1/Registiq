@@ -470,4 +470,23 @@
     <system:String x:Key="SelectEquipmentFirst">Select equipment from the list first.</system:String>
     <system:String x:Key="RoomNameRequired">Room name cannot be empty.</system:String>
     <system:String x:Key="EquipmentCount">{0} items</system:String>
+    <!-- Floors and zoom -->
+    <system:String x:Key="Floor">Floor</system:String>
+    <system:String x:Key="AddFloor">Add Floor</system:String>
+    <system:String x:Key="RenameFloor">Rename Floor</system:String>
+    <system:String x:Key="DeleteFloor">Delete Floor</system:String>
+    <system:String x:Key="ConfirmDeleteFloor">Delete floor "{0}" and all its rooms?</system:String>
+    <system:String x:Key="FloorDeleted">Floor deleted</system:String>
+    <system:String x:Key="ZoomIn">Zoom In</system:String>
+    <system:String x:Key="ZoomOut">Zoom Out</system:String>
+    <system:String x:Key="ZoomReset">Reset Zoom</system:String>
+    <system:String x:Key="NoEquipmentInRoom">No equipment</system:String>
+    <!-- Equipment details -->
+    <system:String x:Key="EquipmentDetails">Equipment Details</system:String>
+    <system:String x:Key="DetailLabelInventory">Inv. №</system:String>
+    <system:String x:Key="DetailLabelCategory">Category</system:String>
+    <system:String x:Key="DetailLabelPrice">Price</system:String>
+    <system:String x:Key="DetailLabelAmount">Amount</system:String>
+    <system:String x:Key="DetailLabelDepartment">Department</system:String>
+    <system:String x:Key="DetailLabelResponsible">Responsible</system:String>
 </ResourceDictionary>

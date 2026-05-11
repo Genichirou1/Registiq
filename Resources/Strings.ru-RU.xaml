@@ -466,4 +466,23 @@
     <system:String x:Key="SelectEquipmentFirst">Сначала выберите оборудование из списка.</system:String>
     <system:String x:Key="RoomNameRequired">Название помещения не может быть пустым.</system:String>
     <system:String x:Key="EquipmentCount">{0} ед.</system:String>
+    <!-- Этажи и зум -->
+    <system:String x:Key="Floor">Этаж</system:String>
+    <system:String x:Key="AddFloor">Добавить этаж</system:String>
+    <system:String x:Key="RenameFloor">Переименовать этаж</system:String>
+    <system:String x:Key="DeleteFloor">Удалить этаж</system:String>
+    <system:String x:Key="ConfirmDeleteFloor">Удалить этаж «{0}» и все его помещения?</system:String>
+    <system:String x:Key="FloorDeleted">Этаж удалён</system:String>
+    <system:String x:Key="ZoomIn">Увеличить</system:String>
+    <system:String x:Key="ZoomOut">Уменьшить</system:String>
+    <system:String x:Key="ZoomReset">Сбросить масштаб</system:String>
+    <system:String x:Key="NoEquipmentInRoom">Нет оборудования</system:String>
+    <!-- Детали оборудования -->
+    <system:String x:Key="EquipmentDetails">Информация об оборудовании</system:String>
+    <system:String x:Key="DetailLabelInventory">Инв. №</system:String>
+    <system:String x:Key="DetailLabelCategory">Категория</system:String>
+    <system:String x:Key="DetailLabelPrice">Цена</system:String>
+    <system:String x:Key="DetailLabelAmount">Кол-во</system:String>
+    <system:String x:Key="DetailLabelDepartment">Отдел</system:String>
+    <system:String x:Key="DetailLabelResponsible">Ответственный</system:String>
 </ResourceDictionary>
