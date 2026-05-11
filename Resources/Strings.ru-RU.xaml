@@ -5,6 +5,7 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <!-- Общие строки -->
     <system:String x:Key="AppTitle">Registiq</system:String>
+    <system:String x:Key="Ok">ОК</system:String>
     <system:String x:Key="Save">Сохранить</system:String>
     <system:String x:Key="Cancel">Отмена</system:String>
     <system:String x:Key="Delete">Удалить</system:String>
@@ -485,4 +486,15 @@
     <system:String x:Key="DetailLabelAmount">Кол-во</system:String>
     <system:String x:Key="DetailLabelDepartment">Отдел</system:String>
     <system:String x:Key="DetailLabelResponsible">Ответственный</system:String>
+    <system:String x:Key="TransferToRoom">Передать в другое помещение</system:String>
+    <system:String x:Key="SelectTargetRoom">Выберите помещение</system:String>
+    <system:String x:Key="TransferButton">Передать</system:String>
+    <system:String x:Key="SelectTargetRoomFirst">Сначала выберите целевое помещение.</system:String>
+    <system:String x:Key="NoRoomsOnFloor">На этом этаже пока нет помещений.</system:String>
+    <system:String x:Key="RoomMapControlsHint">Включите режим рисования, чтобы создать помещение. Перетаскивайте помещения для перемещения и используйте маркеры по краям, чтобы менять размер.</system:String>
+    <system:String x:Key="NoOtherRoomsToTransfer">На этом этаже пока нет других помещений.</system:String>
+    <system:String x:Key="UnsavedRoomMapChanges">На карте есть несохранённые изменения.</system:String>
+    <system:String x:Key="RoomOverlapWarning">Помещения не должны пересекаться. Переместите или уменьшите помещение.</system:String>
+    <system:String x:Key="RoomMoveOverlapWarning">Сюда нельзя переместить помещение, потому что оно пересечётся с другим.</system:String>
+    <system:String x:Key="RoomResizeOverlapWarning">Так нельзя изменить размер помещения, потому что оно пересечётся с другим.</system:String>
 </ResourceDictionary>

@@ -5,6 +5,7 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <!-- Common strings -->
     <system:String x:Key="AppTitle">Registiq</system:String>
+    <system:String x:Key="Ok">OK</system:String>
     <system:String x:Key="Save">Save</system:String>
     <system:String x:Key="Cancel">Cancel</system:String>
     <system:String x:Key="Delete">Delete</system:String>
@@ -489,4 +490,15 @@
     <system:String x:Key="DetailLabelAmount">Amount</system:String>
     <system:String x:Key="DetailLabelDepartment">Department</system:String>
     <system:String x:Key="DetailLabelResponsible">Responsible</system:String>
+    <system:String x:Key="TransferToRoom">Transfer to another room</system:String>
+    <system:String x:Key="SelectTargetRoom">Select room</system:String>
+    <system:String x:Key="TransferButton">Transfer</system:String>
+    <system:String x:Key="SelectTargetRoomFirst">Please select a target room first.</system:String>
+    <system:String x:Key="NoRoomsOnFloor">This floor does not have any rooms yet.</system:String>
+    <system:String x:Key="RoomMapControlsHint">Enable draw mode to create a room. Drag rooms to move them, and use the corner and edge handles to resize.</system:String>
+    <system:String x:Key="NoOtherRoomsToTransfer">There are no other rooms on this floor yet.</system:String>
+    <system:String x:Key="UnsavedRoomMapChanges">There are unsaved changes on the map.</system:String>
+    <system:String x:Key="RoomOverlapWarning">Rooms must not overlap. Move or resize the room to a free area.</system:String>
+    <system:String x:Key="RoomMoveOverlapWarning">The room cannot be moved here because it would overlap another room.</system:String>
+    <system:String x:Key="RoomResizeOverlapWarning">The room cannot be resized here because it would overlap another room.</system:String>
 </ResourceDictionary>
